@@ -1,0 +1,45 @@
+.intro {
+  padding-block: clamp(48px, 10vh, 120px) clamp(36px, 6vh, 64px);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  margin: 14px 0 22px;
+  max-width: 14ch;
+}
+
+.after {
+  padding-block: 40px 72px;
+}
+
+.soon {
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--acc);
+  color: var(--acc);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-right: 10px;
+}
+
+.book {
+  padding-block: var(--space-section);
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}

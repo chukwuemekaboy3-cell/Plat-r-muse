@@ -1,0 +1,294 @@
+.builder {
+  padding-block: var(--space-section);
+  background: var(--bg-2);
+  border-block: 1px solid var(--line);
+}
+
+.grid {
+  display: grid;
+  gap: 48px;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  margin: 14px 0 8px;
+}
+
+.field {
+  border: 0;
+  margin: 36px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 14px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+
+/* Guest tiers: native radios styled as pills (keyboard arrows work out of the box). */
+.tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tier {
+  position: relative;
+}
+.tier input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.tier span {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+.tier input:checked + span {
+  background: var(--btn);
+  color: var(--btn-ink);
+  border-color: var(--btn);
+}
+.tier input:focus-visible + span {
+  outline: 2px solid var(--btn);
+  outline-offset: 3px;
+}
+
+/* Guest dots: pop in/out with a ripple (transform + opacity transitions). */
+.dots {
+  display: grid;
+  grid-template-columns: repeat(10, 14px);
+  gap: 8px;
+  margin-top: 18px;
+}
+.dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--acc);
+  opacity: 0;
+  transform: scale(0) translateY(6px);
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s;
+  transition-delay: calc(max(var(--i), 0) * 28ms);
+}
+.dots i[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Bar chips */
+.chips {
+  display: grid;
+  gap: 10px;
+}
+.chip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: rgba(233, 213, 190, 0.07);
+}
+.swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.4s var(--ease-out);
+}
+.chip[aria-pressed="true"] .swatch {
+  transform: scale(0.8);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 3px var(--bg-2),
+    0 0 0 4px var(--acc);
+}
+.chipPrice {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Stage: cart + estimate */
+.stage {
+  display: grid;
+  align-content: start;
+}
+
+.cartBox {
+  overflow: hidden;
+  padding: 8px 0 4px;
+}
+
+.cart {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 320 / 260;
+  margin-inline: auto;
+  transform-origin: 50% 91%;
+  will-change: transform;
+}
+
+.cartSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cartSvg path,
+.cartSvg circle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.canopy {
+  fill: rgba(194, 164, 141, 0.12) !important;
+  stroke: var(--acc);
+  stroke-width: 1.6;
+}
+.scallop {
+  stroke: var(--btn);
+  stroke-width: 1.6;
+}
+.pole,
+.base {
+  stroke: var(--acc);
+  stroke-width: 1.6;
+}
+.shelf {
+  stroke: var(--btn);
+  stroke-width: 2.4;
+}
+.wheel {
+  stroke: var(--btn);
+  stroke-width: 2;
+  fill: var(--bg-2) !important;
+}
+.spoke {
+  stroke: var(--acc);
+  stroke-width: 1.4;
+}
+
+.jars {
+  position: absolute;
+  inset: 0;
+}
+.token {
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -100%);
+}
+.jar {
+  width: 100%;
+  height: 100%;
+  border-radius: 30% 30% 22% 22% / 18% 18% 14% 14%;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 190, 0.25),
+    inset -6px -8px 0 rgba(0, 0, 0, 0.18),
+    0 6px 12px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+.jar span {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(11px, 2.8vw, 15px);
+  color: var(--btn);
+}
+
+.trayLabel,
+.estimateLabel {
+  margin-top: 24px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.trayList {
+  margin-top: 6px;
+  color: var(--ink);
+  min-height: 1.65em;
+}
+.estimate {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 8vw, 72px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 8px;
+  max-width: 34em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.actions a[aria-disabled="true"] {
+  opacity: 0.45;
+}
+
+.status {
+  min-height: 1.6em;
+  margin-top: 12px;
+  color: var(--btn);
+  font-size: 15px;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
+  }
+  .stage {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+  .chips {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chip {
+    font-size: 20px;
+  }
+}

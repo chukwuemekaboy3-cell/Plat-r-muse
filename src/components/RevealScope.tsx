@@ -21,9 +21,10 @@ export default function RevealScope({ children }: { children: React.ReactNode })
       mm.add(MQ.motion, () => {
         const items = gsap.utils.toArray<HTMLElement>("[data-reveal]", el);
         const rolls = gsap.utils.toArray<HTMLElement>("[data-reveal-roll]", el);
-        gsap.set(items, { opacity: 0, y: 32 });
-        gsap.set(rolls, { opacity: 0, scale: 0.4, rotation: -140, x: -24 });
         el.removeAttribute("data-pending");
+        if (!items.length) return;
+        gsap.set(items, { opacity: 0, y: 32 });
+        if (rolls.length) gsap.set(rolls, { opacity: 0, scale: 0.4, rotation: -140, x: -24 });
 
         ScrollTrigger.batch(items, {
           start: "top 90%",

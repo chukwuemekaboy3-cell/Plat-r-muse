@@ -30,6 +30,29 @@ export const STATIONS_INTRO = {
     "Prices depend on your guest count. Once you have decided, fill in the booking form to get your final quote and confirm your date.",
   bookCta: "Book your station",
   bookBar: "Book this bar",
+  seeMenu: "See menu & prices",
+};
+
+// NEW COPY (not in the legacy site) — needed by the station builder. Confirm wording with the client.
+export const STATION_BUILDER = {
+  kicker: "Build your station",
+  title: "Fill your cart.",
+  guestsLabel: "Guests",
+  barsLabel: "Bars",
+  trayLabel: "Your station",
+  emptyTray: "Tap a bar to roll it onto your cart.",
+  estimateLabel: "Estimated total",
+  sendForm: "Send to booking form",
+  sendWhatsApp: "Send on WhatsApp",
+  copied: "Your selection is copied. Paste it into the booking form.",
+  pickFirst: "Choose at least one bar first.",
+  addToStation: "Add to my station",
+  inStation: "On my station ✓",
+  close: "Close",
+  menuLabel: "Menu",
+  pricesLabel: "Prices",
+  message: (tier: string, bars: string[], total: string) =>
+    `Hello Plat’r Muse, I’d like a quote for a station.\n\nGuests: ${tier}\nBars: ${bars.join(", ")}\nEstimated total: ${total}`,
 };
 
 export const OCCASIONS = {

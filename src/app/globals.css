@@ -221,6 +221,12 @@ html.motion-ok [data-reveal-scope][data-pending] [data-reveal-roll] {
   }
 }
 
+/* A full-page sheet (e.g. a station's menu) is open: freeze the page behind it. */
+html.sheet-open,
+html.sheet-open body {
+  overflow: hidden;
+}
+
 /* Intro loader: hide it before paint on repeat visits */
 html.seen-intro [data-intro] {
   display: none;
