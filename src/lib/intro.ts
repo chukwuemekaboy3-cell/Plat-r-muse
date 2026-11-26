@@ -9,7 +9,9 @@ export function introAlreadySeen(): boolean {
   return done || document.documentElement.classList.contains("seen-intro");
 }
 
+/** Called when the cloche starts lifting, so the hero animates in as it's revealed. */
 export function markIntroDone(): void {
+  if (done) return;
   done = true;
   try {
     localStorage.setItem(INTRO_KEY, "1");
@@ -28,5 +30,9 @@ export function whenIntroDone(cb: () => void): () => void {
   return () => waiting.delete(cb);
 }
 
-/** Inline <head> script: hides the loader before first paint on repeat visits or reduced motion. */
-export const INTRO_HEAD_SCRIPT = `try{if(localStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("seen-intro")}catch(e){document.documentElement.classList.add("seen-intro")}`;
+/**
+ * Inline <head> script, runs before first paint:
+ * - "motion-ok" on <html> when motion is allowed (lets CSS pre-hide things GSAP will reveal)
+ * - "seen-intro" on repeat visits or reduced motion (hides the loader with no flash)
+ */
+export const INTRO_HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!r)d.classList.add("motion-ok");if(r||localStorage.getItem("${INTRO_KEY}"))d.classList.add("seen-intro")}catch(e){d.classList.add("seen-intro")}})()`;
