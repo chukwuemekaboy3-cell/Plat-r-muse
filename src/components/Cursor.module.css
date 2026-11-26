@@ -31,10 +31,26 @@
 
 .fill {
   position: absolute;
-  inset: -1px;
+  inset: 1px; /* inside the cream edge, so a dark swatch never hides the ring */
   border-radius: 50%;
   background: var(--btn);
   opacity: 0;
+}
+
+/* Chosen-item tick (swatch mode): cream check over the item's colour. */
+.tick {
+  position: absolute;
+  width: 46%;
+  height: 46%;
+  opacity: 0;
+  overflow: visible;
+}
+.tick path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .label {

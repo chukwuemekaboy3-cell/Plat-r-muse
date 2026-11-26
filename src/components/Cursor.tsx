@@ -22,13 +22,17 @@ function CursorInner() {
   const root = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const tick = useRef<SVGSVGElement>(null);
 
   useGSAP(
     () => {
       const d = dot.current!;
       const r = ring.current!;
+      const f = fill.current!;
       const l = label.current!;
+      const k = tick.current!;
       const html = document.documentElement;
       html.classList.add("has-cursor");
 
@@ -38,23 +42,39 @@ function CursorInner() {
       const rx = gsap.quickTo(r, "x", { duration: 0.5, ease: "power3" });
       const ry = gsap.quickTo(r, "y", { duration: 0.5, ease: "power3" });
 
-      let mode: "idle" | "label" | "stick" = "idle";
+      // swatch: over a choosable item ([data-cursor-swatch]) — no words; the ring grows a little,
+      // fills with that item's colour, and shows a small tick when it's already chosen.
+      let mode: "idle" | "label" | "stick" | "swatch" = "idle";
       let stickEl: Element | null = null;
       let visible = false;
+      let lastTarget: Element | null = null;
 
-      const setMode = (next: typeof mode, text = "") => {
+      const setMode = (next: typeof mode, text = "", swatch?: { bg: string; on: boolean }) => {
+        if (next === "swatch" && swatch) {
+          f.style.background = swatch.bg;
+          gsap.to(k, { opacity: swatch.on ? 1 : 0, scale: swatch.on ? 1 : 0.4, duration: 0.3, ease: "back.out(2.5)", overwrite: "auto" });
+        }
         if (next === mode && (next !== "label" || l.textContent === text)) return;
         mode = next;
         if (next === "label") l.textContent = text;
+        if (next !== "swatch") {
+          f.style.background = "";
+          gsap.to(k, { opacity: 0, scale: 0.4, duration: 0.2, overwrite: "auto" });
+        }
         gsap.to(r, {
-          scale: next === "label" ? 2.4 : next === "stick" ? 0.5 : 1,
+          scale: next === "label" ? 2.4 : next === "stick" ? 0.5 : next === "swatch" ? 1.3 : 1,
           duration: 0.45,
           ease: "power3.out",
           overwrite: "auto",
         });
-        gsap.to(r.firstElementChild, { opacity: next === "label" ? 1 : 0, duration: 0.3, overwrite: "auto" });
+        gsap.to(f, { opacity: next === "label" || next === "swatch" ? 1 : 0, duration: 0.3, overwrite: "auto" });
         gsap.to(l, { opacity: next === "label" ? 1 : 0, duration: 0.25, overwrite: "auto" });
-        gsap.to(d, { opacity: next === "label" ? 0 : 1, scale: next === "stick" ? 1.6 : 1, duration: 0.25, overwrite: "auto" });
+        gsap.to(d, {
+          opacity: next === "label" || next === "swatch" ? 0 : 1,
+          scale: next === "stick" ? 1.6 : 1,
+          duration: 0.25,
+          overwrite: "auto",
+        });
       };
 
       const onMove = (e: PointerEvent) => {
@@ -77,9 +97,15 @@ function CursorInner() {
         }
       };
 
-      const onOver = (e: PointerEvent) => {
-        const t = e.target as Element | null;
+      const evaluate = (t: Element | null) => {
         if (!t?.closest) return;
+        lastTarget = t;
+        const swatch = t.closest<HTMLElement>("[data-cursor-swatch]");
+        if (swatch) {
+          stickEl = null;
+          setMode("swatch", "", { bg: swatch.dataset.cursorSwatch || "", on: swatch.dataset.cursorOn === "true" });
+          return;
+        }
         const labelled = t.closest<HTMLElement>("[data-cursor]");
         if (labelled) {
           stickEl = null;
@@ -95,6 +121,16 @@ function CursorInner() {
         stickEl = null;
         setMode("idle");
       };
+      const onOver = (e: PointerEvent) => evaluate(e.target as Element | null);
+      // Choosing/removing changes data-cursor-on in place (no new pointerover), sometimes after a
+      // delay (a removed jar rolls off first). Re-read whenever that attribute actually changes
+      // on the item under the cursor.
+      const chosenWatch = new MutationObserver((records) => {
+        if (mode !== "swatch" || !lastTarget) return;
+        const hovered = lastTarget.closest("[data-cursor-swatch]");
+        if (hovered && records.some((rec) => rec.target === hovered)) evaluate(lastTarget);
+      });
+      chosenWatch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-cursor-on"] });
 
       const onLeaveWindow = () => {
         visible = false;
@@ -108,8 +144,8 @@ function CursorInner() {
       document.documentElement.addEventListener("pointerleave", onLeaveWindow);
       window.addEventListener("pointerdown", onDown, { passive: true });
       window.addEventListener("pointerup", onUp, { passive: true });
-
       return () => {
+        chosenWatch.disconnect();
         html.classList.remove("has-cursor");
         window.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerover", onOver);
@@ -124,8 +160,11 @@ function CursorInner() {
   return (
     <div ref={root} className={styles.root} aria-hidden="true">
       <div ref={ring} className={styles.ring}>
-        <span className={styles.fill} />
+        <span ref={fill} className={styles.fill} />
         <span ref={label} className={styles.label} />
+        <svg ref={tick} className={styles.tick} viewBox="0 0 16 16">
+          <path d="M3.5 8.5 L6.8 11.5 L12.5 4.8" />
+        </svg>
       </div>
       <div ref={dot} className={styles.dot} />
     </div>
