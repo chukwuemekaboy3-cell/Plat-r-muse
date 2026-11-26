@@ -8,7 +8,6 @@
   display: inline-block;
   width: 34px;
   height: 26px;
-  will-change: transform;
 }
 
 .stack {
@@ -25,7 +24,6 @@
   height: 11px;
   border-radius: 50%;
   box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18);
-  will-change: transform;
 }
 
 .plate {
@@ -58,7 +56,6 @@
   color: var(--btn-ink);
   font-size: 11px;
   letter-spacing: 0;
-  will-change: transform;
 }
 
 @media (min-width: 480px) {

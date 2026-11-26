@@ -49,7 +49,22 @@ export default function RevealScope({ children }: { children: React.ReactNode })
         });
       });
       mm.add(MQ.reduced, () => el.removeAttribute("data-pending"));
-      return () => mm.revert();
+
+      // Sections with `content-visibility: auto` use an estimated size until first drawn, so
+      // scroll positions measured before that can be off. Re-measure once (debounced) whenever a
+      // section actually gets drawn. (The event doesn't bubble, hence the capture listener.)
+      let timer = 0;
+      const onCv = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+      };
+      el.addEventListener("contentvisibilityautostatechange", onCv, true);
+
+      return () => {
+        window.clearTimeout(timer);
+        el.removeEventListener("contentvisibilityautostatechange", onCv, true);
+        mm.revert();
+      };
     },
     { scope: root },
   );

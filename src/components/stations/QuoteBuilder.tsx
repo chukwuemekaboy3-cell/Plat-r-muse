@@ -4,7 +4,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { BARS, GUEST_LIMITS, TIERS } from "@/data/stations";
 import { STATIONS_INTRO, STATION_BUILDER } from "@/data/content";
 import { BOOKING_FORM_URL, waLink } from "@/data/site";
-import { gsap, Flip, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { Flip } from "gsap/Flip";
+
+if (typeof window !== "undefined") gsap.registerPlugin(Flip);
 import { money } from "@/lib/money";
 import { quoteMessage, quoteStore, quoteTier, quoteTotal, useQuote } from "@/lib/stationQuote";
 import styles from "./QuoteBuilder.module.css";

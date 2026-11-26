@@ -1,4 +1,7 @@
 .builder {
+  /* Skip layout/paint until near the viewport (remembers its size once drawn). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1400px;
   padding-block: var(--space-section);
   background: var(--bg-2);
   border-block: 1px solid var(--line);
@@ -215,7 +218,6 @@
   aspect-ratio: 320 / 260;
   margin-inline: auto;
   transform-origin: 50% 91%;
-  will-change: transform;
 }
 
 .cartSvg {
@@ -279,11 +281,10 @@
     inset 0 0 0 1px rgba(233, 213, 190, 0.25),
     inset -6px -8px 0 rgba(0, 0, 0, 0.18),
     0 6px 12px rgba(0, 0, 0, 0.35);
-  will-change: transform;
 }
 .jar span {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(11px, 2.8vw, 15px);
   color: var(--btn);
 }

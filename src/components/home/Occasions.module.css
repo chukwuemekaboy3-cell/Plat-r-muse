@@ -1,4 +1,8 @@
 .occasions {
+  /* Off-screen sections skip layout and paint until they near the viewport (they remember
+     their real size once drawn). Each full-page layout cost 0.4-1s on a mid-range phone. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
   padding-block: var(--space-section);
   overflow: clip;
 }
@@ -17,7 +21,6 @@
 .track {
   display: flex;
   width: max-content;
-  will-change: transform;
 }
 
 .run {

@@ -13,7 +13,7 @@ import IntroLoader from "@/components/IntroLoader";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600"], // 700 dropped: only the logo and jar initials used it (now 600)
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",

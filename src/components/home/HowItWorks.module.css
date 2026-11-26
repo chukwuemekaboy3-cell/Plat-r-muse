@@ -1,4 +1,8 @@
 .how {
+  /* Off-screen sections skip layout and paint until they near the viewport (they remember
+     their real size once drawn). Each full-page layout cost 0.4-1s on a mid-range phone. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
   padding-block: var(--space-section);
   background: var(--bg-2);
   border-block: 1px solid var(--line);
@@ -42,7 +46,6 @@
 }
 .fill {
   fill: var(--acc);
-  will-change: transform;
 }
 
 .step {

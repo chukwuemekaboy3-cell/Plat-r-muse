@@ -1,16 +1,15 @@
 "use client";
 
-// Single place where GSAP plugins are registered. Import GSAP from here in client components only.
+// Shared GSAP setup: only the core, ScrollTrigger and the React hook, which almost every page uses.
+// Heavier plugins are registered by the components that need them, so pages that don't use
+// them don't download them: SplitText (home hero), Flip (stations). Draggable / InertiaPlugin
+// get added with the surprise-packages carousel.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { Flip } from "gsap/Flip";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { useGSAP } from "@gsap/react";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip, Draggable, InertiaPlugin);
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
 }
 
 /** Media queries shared by every animated component (used with gsap.matchMedia). */
@@ -27,4 +26,4 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia(MQ.reduced).matches;
 }
 
-export { gsap, ScrollTrigger, SplitText, Flip, Draggable, InertiaPlugin, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };

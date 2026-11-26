@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { OCCASIONS } from "@/data/content";
+import { useNearViewport } from "@/lib/useNearViewport";
 import { gsap, useGSAP, ScrollTrigger, MQ } from "@/lib/gsap";
 import styles from "./Occasions.module.css";
 
@@ -11,39 +12,45 @@ import styles from "./Occasions.module.css";
  */
 export default function Occasions() {
   const root = useRef<HTMLElement>(null);
+  const near = useNearViewport(root);
 
   useGSAP(
     () => {
+      if (!near) return; // set up lazily, just before it scrolls into view
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
-        const loop = gsap.to(track, { xPercent: -50, duration: 32, ease: "none", repeat: -1 });
+        // Starts PAUSED: it only runs while the section is on screen. (Before, it ran from page
+        // load because onToggle only fires on a change, so it never paused if it began off screen.)
+        const loop = gsap.to(track, { xPercent: -50, duration: 32, ease: "none", repeat: -1, paused: true });
         // Start deep into the repeats so scrolling up (negative timeScale) can run backwards forever.
         loop.totalTime(loop.duration() * 500);
         const skew = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3" });
-        let settle: gsap.core.Tween | null = null;
+        // One reusable "settle back" timer, restarted on scroll (no new tweens/timers per event).
+        let dir = 1;
+        const settle = gsap.delayedCall(0.15, () => {
+          gsap.to(loop, { timeScale: dir, duration: 1.2, ease: "power2.out", overwrite: true });
+          skew(0);
+        }).pause();
 
         ScrollTrigger.create({
           trigger: root.current,
           start: "top bottom",
           end: "bottom top",
-          onToggle: (self) => loop.paused(!self.isActive),
+          onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
           onUpdate: (self) => {
             const v = self.getVelocity();
+            dir = v < 0 ? -1 : 1;
             const speed = Math.min(6, 1 + Math.abs(v) / 350);
-            gsap.to(loop, { timeScale: v < 0 ? -speed : speed, duration: 0.2, overwrite: true });
+            loop.timeScale(dir * speed);
             skew(Math.max(-10, Math.min(10, v / -250)));
-            settle?.kill();
-            settle = gsap.delayedCall(0.15, () => {
-              gsap.to(loop, { timeScale: v < 0 ? -1 : 1, duration: 1.2, ease: "power2.out", overwrite: true });
-              skew(0);
-            });
+            settle.restart(true);
           },
         });
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [near] },
   );
 
   const line = OCCASIONS.items.map((o) => o.title);

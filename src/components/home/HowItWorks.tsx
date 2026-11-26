@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { HOW } from "@/data/content";
+import { useNearViewport } from "@/lib/useNearViewport";
 import { gsap, useGSAP, ScrollTrigger, MQ } from "@/lib/gsap";
 import styles from "./HowItWorks.module.css";
 
@@ -11,9 +12,11 @@ import styles from "./HowItWorks.module.css";
  */
 export default function HowItWorks() {
   const root = useRef<HTMLElement>(null);
+  const near = useNearViewport(root);
 
   useGSAP(
     () => {
+      if (!near) return; // set up lazily, just before it scrolls into view
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const el = root.current!;
@@ -47,7 +50,7 @@ export default function HowItWorks() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [near] },
   );
 
   return (

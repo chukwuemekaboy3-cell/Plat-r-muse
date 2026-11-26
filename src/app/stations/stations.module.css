@@ -38,6 +38,8 @@
 }
 
 .book {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
   padding-block: var(--space-section);
   display: grid;
   gap: 28px;

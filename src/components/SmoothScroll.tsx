@@ -27,13 +27,14 @@ export function scrollToTarget(target: string | HTMLElement | number, immediate 
 
 /**
  * Lenis smooth scroll driven by GSAP's ticker, kept in sync with ScrollTrigger.
- * Off with reduced motion. Touch keeps native scrolling (syncTouch: false).
+ * Desktop (fine pointer) only, and off with reduced motion. On touch screens Lenis did nothing
+ * (native scroll) but still ran a per-frame callback forever, so phones now use plain native scroll.
  */
 export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const mql = window.matchMedia(MQ.motion);
+    const mql = window.matchMedia(MQ.fine);
     let tick: ((time: number) => void) | null = null;
 
     const start = () => {
