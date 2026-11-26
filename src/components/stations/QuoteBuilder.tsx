@@ -22,6 +22,8 @@ const SLOTS = [
   { x: 156, y: 196 },
   { x: 212, y: 196 },
 ];
+// When the cart has rolled off the stage, open the destination (ms after the tap).
+const OPEN_AFTER_MS = 600;
 const VIEW_W = 320;
 const VIEW_H = 260;
 
@@ -58,6 +60,7 @@ export default function QuoteBuilder() {
   const prevBars = useRef<string[]>(quote.bars);
   const flipState = useRef<Flip.FlipState | null>(null);
   const [status, setStatus] = useState("");
+  const sending = useRef(false);
 
   // Event handlers below only run on user input (never during render), so they read refs directly.
   const cart = () => root.current!.querySelector<HTMLElement>("[data-cart]")!;
@@ -145,27 +148,47 @@ export default function QuoteBuilder() {
     if (prefersReducedMotion()) return;
     gsap
       .timeline()
-      .to(wheels(), { rotation: "+=540", transformOrigin: "50% 50%", duration: 0.9, ease: "power2.in" }, 0)
-      .to(cart(), { x: 260, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.15)
+      // Off stage by 0.55s, just before the destination opens (OPEN_AFTER_MS).
+      .to(wheels(), { rotation: "+=540", transformOrigin: "50% 50%", duration: 0.6, ease: "power2.in" }, 0)
+      .to(cart(), { x: 280, opacity: 0, duration: 0.5, ease: "power2.in" }, 0.05)
       .set(cart(), { x: -260 })
       .to(cart(), { x: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, "+=0.5")
       .to(wheels(), { rotation: "+=300", transformOrigin: "50% 50%", duration: 0.8, ease: "power3.out" }, "<");
   }
 
   function send(kind: "form" | "wa", e: React.MouseEvent<HTMLAnchorElement>) {
+    // Ctrl/Cmd/Shift/middle-click: let the browser do its own thing.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (empty) {
       e.preventDefault();
       setStatus(STATION_BUILDER.pickFirst);
       return;
     }
-    // The link itself opens the new tab (same tap = never blocked); the cart rolls off meanwhile.
-    rollOff();
     if (kind === "form") {
+      // Started inside the click so the clipboard permission comes from this tap.
       navigator.clipboard?.writeText(message).then(
         () => setStatus(STATION_BUILDER.copied),
         () => setStatus(""),
       );
     } else setStatus("");
+
+    // Reduced motion: plain link behaviour, opens immediately.
+    if (prefersReducedMotion()) return;
+
+    // Previously the link opened its new tab on this same click, which hid this page at once:
+    // hidden tabs get no animation frames, so the roll-off never showed. Now the cart rolls off
+    // first and the destination opens once it has left (still within the click's user activation).
+    e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
+    const url = e.currentTarget.href;
+    rollOff();
+    window.setTimeout(() => {
+      sending.current = false;
+      const w = window.open(url, "_blank");
+      if (w) w.opener = null;
+      else window.location.assign(url); // popup blocked (e.g. strict Safari): same tab instead
+    }, OPEN_AFTER_MS);
   }
 
   const dots = DOTS[quote.tier];
