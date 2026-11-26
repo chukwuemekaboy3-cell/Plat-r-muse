@@ -7,8 +7,8 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { TransitionLink } from "./TransitionLink";
 import styles from "./CartTray.module.css";
 
-// Warm brand tones for the little "bites" stacked on the tray.
-const PIECE_TONES = ["#e9d5be", "#c2a48d", "#9f8574", "#d9b99a", "#b48f74"];
+// Light tones that read on the olive header (terracotta tint, cream, sage, apricot, olive-gold).
+const PIECE_TONES = ["#e3926c", "#f4efe6", "#c8c6b4", "#eab894", "#b9c29f"];
 // Pyramid slots: two on the tray, one on top.
 const SLOTS = [
   { left: 6, bottom: 0 },

@@ -5,7 +5,7 @@ export default function SampleBanner() {
   return (
     <div
       role="note"
-      style={{ background: "var(--banner)", color: "var(--btn)", textAlign: "center", fontSize: 13, padding: "8px 16px" }}
+      style={{ background: "var(--banner)", color: "var(--ink)", textAlign: "center", fontSize: 13, padding: "8px 16px" }}
     >
       {SAMPLE_BANNER}
     </div>

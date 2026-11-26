@@ -44,7 +44,7 @@ export function flyToCart(from: Element | null | undefined, key: string, onLand:
     overflow: "hidden",
     pointerEvents: "none",
     zIndex: "90",
-    boxShadow: "0 18px 40px rgba(0,0,0,.45)",
+    boxShadow: "0 14px 28px rgba(38,46,28,.22)",
     willChange: "transform, opacity",
   });
   document.body.appendChild(ghost);

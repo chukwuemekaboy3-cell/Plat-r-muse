@@ -9,7 +9,7 @@ import styles from "./Sections.module.css";
 
 export function StationsTeaser() {
   return (
-    <section id="stations-teaser" className={`${styles.section} ${styles.alt}`} aria-labelledby="stations-title">
+    <section id="stations-teaser" className={`on-olive ${styles.section}`} aria-labelledby="stations-title">
       <div className="wrap">
         <div data-reveal>
           <p className="kicker">{STATIONS_INTRO.kicker}</p>
@@ -108,7 +108,7 @@ export function Faq() {
 
 export function FinalCta() {
   return (
-    <section className={`${styles.section} ${styles.alt} ${styles.final}`} aria-labelledby="final-title">
+    <section className={`on-olive ${styles.section} ${styles.final}`} aria-labelledby="final-title">
       <div className="wrap">
         <div data-reveal>
           <p className="kicker">{FINAL_CTA.kicker}</p>

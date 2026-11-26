@@ -25,7 +25,7 @@ export default function Placeholder({
   label,
   src,
   alt,
-  colors = ["#3a2d24", "#140f0c"],
+  colors = ["#efe6d8", "#e0d3be"],
   ratio,
   sizes = "(min-width: 768px) 50vw, 100vw",
   preload,

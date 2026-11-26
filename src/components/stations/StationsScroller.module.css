@@ -21,9 +21,10 @@
   padding: 14px 14px 26px;
   border-radius: 26px;
   background:
-    radial-gradient(70% 50% at 80% 10%, rgba(233, 196, 150, 0.16), transparent 70%),
+    radial-gradient(70% 50% at 80% 10%, rgba(255, 255, 255, 0.5), transparent 70%),
     linear-gradient(160deg, var(--c1), var(--c2));
-  box-shadow: inset 0 0 0 1px rgba(233, 213, 190, 0.1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  --muted: var(--muted-on-tint);
 }
 
 .photo {
@@ -31,7 +32,7 @@
   aspect-ratio: 4 / 5;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 20px rgba(var(--shadow), 0.16);
 }
 
 .photoBtn {
@@ -50,7 +51,7 @@
 .num {
   font-size: 12px;
   letter-spacing: 0.3em;
-  color: var(--acc);
+  color: var(--muted);
 }
 
 .name {
@@ -69,7 +70,7 @@
   margin: 14px 0 22px;
   font-family: var(--font-serif);
   font-size: 22px;
-  color: var(--btn);
+  color: var(--ink);
 }
 
 /* ───── Rail mode (desktop, motion): pinned horizontal scroll ───── */
@@ -95,8 +96,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60% 55% at 70% 30%, rgba(233, 196, 150, 0.18), transparent 65%),
-    linear-gradient(160deg, var(--c1), var(--c2) 70%, #0b0908);
+    radial-gradient(60% 55% at 70% 30%, rgba(255, 255, 255, 0.5), transparent 65%),
+    linear-gradient(160deg, var(--c1), var(--c2) 70%, var(--bg));
 }
 
 .scroller[data-mode="rail"] .track {
@@ -135,8 +136,9 @@
   inset: 0;
   z-index: 70;
   background:
-    radial-gradient(60% 50% at 75% 20%, rgba(233, 196, 150, 0.14), transparent 65%),
-    linear-gradient(160deg, var(--c1), var(--c2) 70%, #0b0908);
+    radial-gradient(60% 50% at 75% 20%, rgba(255, 255, 255, 0.5), transparent 65%),
+    linear-gradient(160deg, var(--c1), var(--c2) 70%, var(--bg));
+  --muted: var(--muted-on-tint);
 }
 
 .sheetInner {
@@ -164,7 +166,7 @@
   top: calc(14px + env(safe-area-inset-top, 0px));
   right: var(--gutter);
   z-index: 2;
-  background: rgba(11, 9, 8, 0.55);
+  background: rgba(244, 239, 230, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -181,7 +183,7 @@
   font-size: 12px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--acc);
+  color: var(--muted);
   margin: 32px 0 12px;
 }
 

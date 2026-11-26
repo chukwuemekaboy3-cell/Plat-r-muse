@@ -34,8 +34,8 @@ export default function Header() {
 
   return (
     // Named so it stays perfectly still while the page content transitions underneath.
-    <header className={styles.header} style={{ viewTransitionName: "site-header" }}>
-      {/* Taupe hairline: sweeps during a page transition, pulses while a page is loading. */}
+    <header className={`on-olive ${styles.header}`} style={{ viewTransitionName: "site-header" }}>
+      {/* Terracotta hairline: sweeps during a page transition, pulses while a page is loading. */}
       <span className={styles.navLine} aria-hidden="true" />
       <div className={`wrap ${styles.nav}`}>
         <TransitionLink href="/" className={styles.logo} aria-label="Plat’r Muse home">

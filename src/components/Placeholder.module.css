@@ -3,7 +3,7 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(80% 60% at 70% 25%, rgba(233, 196, 150, 0.16), transparent 65%),
+    radial-gradient(80% 60% at 70% 25%, rgba(255, 255, 255, 0.45), transparent 65%),
     linear-gradient(135deg, var(--c1), var(--c2));
 }
 
@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  opacity: 0.12;
+  opacity: 0.07; /* grain reads as paper on the light tints */
   pointer-events: none;
   /* Pre-rendered noise tile (inlined in globals.css as --grain). */
   background-image: var(--grain);
@@ -36,5 +36,5 @@
   font-size: 10px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(241, 230, 214, 0.55);
+  color: var(--muted-on-tint);
 }

@@ -24,7 +24,9 @@
 .ring {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(241, 230, 214, 0.55);
+  /* Terracotta ring with a faint cream halo: reads on cream and on the olive sections. */
+  border: 1px solid rgba(169, 75, 42, 0.7);
+  box-shadow: 0 0 0 1px rgba(244, 239, 230, 0.35);
   display: grid;
   place-items: center;
 }
@@ -33,7 +35,7 @@
   position: absolute;
   inset: 1px; /* inside the cream edge, so a dark swatch never hides the ring */
   border-radius: 50%;
-  background: var(--btn);
+  background: var(--accent);
   opacity: 0;
 }
 
@@ -55,7 +57,7 @@
 
 .label {
   position: relative;
-  color: var(--btn-ink);
+  color: var(--accent-ink);
   font-family: var(--font-sans);
   font-size: 5px;
   font-weight: 500;

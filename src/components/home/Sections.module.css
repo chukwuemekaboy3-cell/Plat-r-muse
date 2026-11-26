@@ -78,8 +78,8 @@
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  border: 1px solid var(--acc);
-  color: var(--acc);
+  border: 1px solid var(--accent);
+  color: var(--muted);
   border-radius: 999px;
   padding: 3px 12px;
   margin-right: 10px;
@@ -129,7 +129,7 @@
 }
 .qa summary::after {
   content: "+";
-  color: var(--acc);
+  color: var(--accent); /* the +/− glyph */
   font-size: 28px;
   line-height: 1;
   transition: transform 0.4s var(--ease-out);

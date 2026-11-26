@@ -14,9 +14,9 @@
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(60% 55% at 72% 28%, rgba(159, 133, 116, 0.34), transparent 62%),
-    radial-gradient(45% 40% at 14% 86%, rgba(233, 213, 190, 0.12), transparent 60%),
-    linear-gradient(180deg, #0b0908, #100c0a);
+    radial-gradient(60% 55% at 72% 28%, rgba(169, 75, 42, 0.12), transparent 62%),
+    radial-gradient(45% 40% at 14% 86%, rgba(51, 64, 42, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--bg), #efe8dc);
 }
 
 .hero::after {
@@ -24,7 +24,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.1;
+  opacity: 0.06;
   /* Pre-rendered noise tile (inlined in globals.css as --grain). */
   background-image: var(--grain);
 }
@@ -33,7 +33,7 @@
   position: absolute;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(233, 196, 150, 0.22), transparent 70%);
+  background: radial-gradient(circle, rgba(169, 75, 42, 0.12), transparent 70%);
   /* Static by default. The drift only runs on desktops with a mouse (below): on phones its
      always-on GPU layer forced the grain and loader painted above it into a ~5-screen-tall
      "overlap" layer, the single most expensive thing on the first frame. */
@@ -78,7 +78,7 @@
 .title em {
   font-style: italic;
   font-weight: 500;
-  color: var(--btn);
+  color: var(--accent); /* large display text: terracotta passes (4.9:1) */
 }
 
 /* Headline entrance (pure CSS, starts at first paint — no JavaScript needed).

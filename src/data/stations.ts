@@ -48,7 +48,7 @@ export const BARS: StationBar[] = [
     name: "Brain Freeze Bar",
     description:
       "Slush in bold colours. Alcohol-free for kids, with adult versions for grown-up events.",
-    colors: ["#1d2a33", "#0f1418"],
+    colors: ["#e3ecee", "#cfdee2"],
     menu: ["Blue Lagoon", "Strawberry Kiss", "Pineapple Punch", "Adult versions on request"],
     prices: [160000, 210000, 270000],
   },
@@ -56,7 +56,7 @@ export const BARS: StationBar[] = [
     slug: "scoop-troop",
     name: "Scoop Troop",
     description: "Ice cream with house flavours like zobo sorbet and chin chin crunch.",
-    colors: ["#3a2430", "#150d11"],
+    colors: ["#f3e2e0", "#e8cecb"],
     menu: [
       "Classics: Vanilla Bean, Double Chocolate",
       "House flavours: Zobo Sorbet, Chin Chin Crunch, Coconut & Pineapple",
@@ -70,7 +70,7 @@ export const BARS: StationBar[] = [
     slug: "tiny-stacks",
     name: "Tiny Stacks",
     description: "Mini pancakes made fresh and piled high with your favourite toppings.",
-    colors: ["#3b2c1d", "#150f0a"],
+    colors: ["#f4e6cb", "#ead6b1"],
     menu: [
       "Fluffy mini pancakes, made fresh",
       "Toppings: strawberries, banana, chocolate chips, sprinkles, Biscoff crumbs",
@@ -83,7 +83,7 @@ export const BARS: StationBar[] = [
     slug: "waffle-wonderland",
     name: "Waffle Wonderland",
     description: "Waffle sticks, crisp and loaded, made for walking around with.",
-    colors: ["#3a3220", "#15120a"],
+    colors: ["#f2e8c9", "#e6d8ae"],
     menu: [
       "Waffle sticks, made fresh",
       "Toppings: Oreo, berries, Biscoff, marshmallows, sprinkles",
@@ -96,7 +96,7 @@ export const BARS: StationBar[] = [
     slug: "pop-and-fluff",
     name: "Pop and Fluff",
     description: "Popcorn and candy floss, popped and spun to order.",
-    colors: ["#34252c", "#140e11"],
+    colors: ["#f5e3e6", "#ebcfd6"],
     menu: [
       "Popcorn: caramel, butter, chocolate drizzle, rainbow candy",
       "Candy floss in your event colours",
@@ -108,7 +108,7 @@ export const BARS: StationBar[] = [
     slug: "little-bites-grill",
     name: "Little Bites Grill",
     description: "Sliders, hot dogs and loaded fries, hot off the grill.",
-    colors: ["#2b2a20", "#12120d"],
+    colors: ["#ede3d2", "#dfd0b6"],
     menu: ["Beef and chicken sliders", "Hot dogs with classic sauces", "Loaded fries in cones"],
     prices: [220000, 290000, 370000],
   },
@@ -116,7 +116,7 @@ export const BARS: StationBar[] = [
     slug: "wellness-bar",
     name: "Wellness Bar",
     description: "Fresh, light and made for fitness and wellness events.",
-    colors: ["#1f2e25", "#0e1510"],
+    colors: ["#e4ebdb", "#d2dec6"],
     menu: [
       "Greek yogurt cups with fresh fruit",
       "Overnight oats",

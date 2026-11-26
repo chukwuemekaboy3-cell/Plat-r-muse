@@ -9,11 +9,11 @@ import styles from "./Courses.module.css";
 
 // Placeholder washes until real dish photos arrive (swap via Placeholder `src`).
 const TONES: [string, string][] = [
-  ["#3a2430", "#150d11"],
-  ["#3b2c1d", "#150f0a"],
-  ["#2b2a20", "#12120d"],
-  ["#34252c", "#140e11"],
-  ["#1f2e25", "#0e1510"],
+  ["#f1e1da", "#e4ccc2"],
+  ["#f2e6cf", "#e6d5b7"],
+  ["#e6eadb", "#d4dcc4"],
+  ["#f3e3e2", "#e7cfcd"],
+  ["#e3ebe5", "#cfddd3"],
 ];
 
 /**
