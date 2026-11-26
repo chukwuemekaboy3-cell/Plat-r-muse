@@ -1,12 +1,33 @@
 // Station bars and guest tiers. Edit prices here. Source: legacy/platr-muse.html
 
-export type Tier = { id: string; label: string };
+export type Tier = {
+  id: string;
+  label: string;
+  /** Highest guest count priced at this tier (inclusive). */
+  upTo: number;
+};
 
 export const TIERS: Tier[] = [
-  { id: "t50", label: "1–50 guests" },
-  { id: "t75", label: "51–75 guests" },
-  { id: "t100", label: "76–100 guests" },
+  { id: "t50", label: "1–50 guests", upTo: 50 },
+  { id: "t75", label: "51–75 guests", upTo: 75 },
+  { id: "t100", label: "76–100 guests", upTo: 100 },
 ];
+
+/**
+ * Guest numbers for the station builder. The client can change these.
+ * - min: the lowest number a visitor can enter (smaller entries are raised to this).
+ * - max: the largest event priced online. Above it, no price is shown and the visitor is
+ *   asked to request a custom quote. Keep it at or below the last tier's `upTo`.
+ * - start: the number the builder opens with.
+ */
+export const GUEST_LIMITS = { min: 1, max: 100, start: 50 };
+
+/** Price tier for an exact guest count, or null when it's above GUEST_LIMITS.max (custom quote). */
+export function tierForGuests(guests: number): number | null {
+  if (guests > GUEST_LIMITS.max) return null;
+  const i = TIERS.findIndex((t) => guests <= t.upTo);
+  return i < 0 ? null : i;
+}
 
 export type StationBar = {
   slug: string;

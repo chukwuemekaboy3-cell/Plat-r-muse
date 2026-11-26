@@ -30,48 +30,104 @@
   color: var(--acc);
 }
 
-/* Guest tiers: native radios styled as pills (keyboard arrows work out of the box). */
+/* Exact guest count: [−] [ 62 ] [+] */
+.guests {
+  display: inline-grid;
+  grid-template-columns: 52px minmax(96px, 140px) 52px;
+  align-items: center;
+  gap: 8px;
+}
+.step {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--acc);
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    opacity 0.25s;
+}
+.step:hover:not(:disabled) {
+  background: rgba(233, 213, 190, 0.08);
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.guestInput {
+  height: 52px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+}
+.guestHelp {
+  margin: 10px 0 16px;
+  min-height: 1.65em;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Quick-pick ranges (set the top of each range). */
 .tiers {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 .tier {
-  position: relative;
-}
-.tier input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  margin: 0;
-  cursor: pointer;
-}
-.tier span {
-  display: inline-block;
   padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid var(--line);
+  background: transparent;
   color: var(--muted);
   font-size: 15px;
+  cursor: pointer;
   transition:
     background-color 0.25s,
     color 0.25s,
     border-color 0.25s;
 }
-.tier input:checked + span {
+.tier[aria-pressed="true"] {
   background: var(--btn);
   color: var(--btn-ink);
   border-color: var(--btn);
 }
-.tier input:focus-visible + span {
-  outline: 2px solid var(--btn);
-  outline-offset: 3px;
+
+/* Above the online maximum: the cart shows a "+" after the full row of dots. */
+.more {
+  grid-column: span 2;
+  align-self: center;
+  font-weight: 500;
+  color: var(--acc);
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s;
+}
+.more[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Custom quote message in place of the price. */
+.custom {
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.15;
+  max-width: 16ch;
 }
 
 /* Guest dots: pop in/out with a ripple (transform + opacity transitions). */
 .dots {
   display: grid;
-  grid-template-columns: repeat(10, 14px);
+  grid-template-columns: repeat(12, 14px);
   gap: 8px;
   margin-top: 18px;
 }
@@ -85,7 +141,7 @@
   transition:
     transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 0.3s;
-  transition-delay: calc(max(var(--i), 0) * 28ms);
+  transition-delay: calc(var(--i) * 18ms);
 }
 .dots i[data-on="true"] {
   opacity: 1;

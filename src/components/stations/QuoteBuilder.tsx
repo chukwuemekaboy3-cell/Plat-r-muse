@@ -1,16 +1,16 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { BARS, TIERS } from "@/data/stations";
+import { BARS, GUEST_LIMITS, TIERS } from "@/data/stations";
 import { STATIONS_INTRO, STATION_BUILDER } from "@/data/content";
 import { BOOKING_FORM_URL, waLink } from "@/data/site";
 import { gsap, Flip, prefersReducedMotion } from "@/lib/gsap";
 import { money } from "@/lib/money";
-import { quoteMessage, quoteStore, quoteTotal, useQuote } from "@/lib/stationQuote";
+import { quoteMessage, quoteStore, quoteTier, quoteTotal, useQuote } from "@/lib/stationQuote";
 import styles from "./QuoteBuilder.module.css";
 
-// Guest dots per tier (each dot ≈ 5 guests): a visual, not a count.
-const DOTS = [10, 15, 20];
+// Guest dots: one dot per 5 guests, up to 20 (a visual, not a count).
+const GUESTS_PER_DOT = 5;
 const MAX_DOTS = 20;
 // Shelf slots in the cart's 320×260 drawing: four on the top shelf, three below.
 const SLOTS = [
@@ -46,14 +46,17 @@ const initials = (name: string) =>
     .join("");
 
 /**
- * Build-your-station: pick a guest tier and the bars you want. Each bar rolls onto the cart's
- * shelves as a little jar in its colours, the cart jiggles, and the estimate counts up/down.
+ * Build-your-station: enter the exact guest count (or tap a range) and pick the bars you want.
+ * Each bar rolls onto the cart's shelves as a little jar in its colours, the cart jiggles, and
+ * the estimate counts up/down. Above GUEST_LIMITS.max there's no price: a custom quote instead.
  * Sending rolls the cart off toward the booking form / WhatsApp.
  * Transform + opacity only; reduced motion: everything updates instantly.
  */
 export default function QuoteBuilder() {
   const quote = useQuote();
-  const total = quoteTotal(quote);
+  const tier = quoteTier(quote);
+  const custom = tier === null;
+  const total = quoteTotal(quote) ?? 0;
   const root = useRef<HTMLElement>(null);
   const totalEl = useRef<HTMLSpanElement>(null);
   const shown = useRef(total);
@@ -61,6 +64,9 @@ export default function QuoteBuilder() {
   const flipState = useRef<Flip.FlipState | null>(null);
   const [status, setStatus] = useState("");
   const sending = useRef(false);
+  // Text being typed in the guest field (null = not editing: show the stored number).
+  const [draft, setDraft] = useState<string | null>(null);
+  const [belowMin, setBelowMin] = useState(false);
 
   // Event handlers below only run on user input (never during render), so they read refs directly.
   const cart = () => root.current!.querySelector<HTMLElement>("[data-cart]")!;
@@ -142,7 +148,32 @@ export default function QuoteBuilder() {
   }
 
   const empty = quote.bars.length === 0;
+  // A custom quote can be requested before choosing bars; a priced quote needs at least one.
+  const blocked = empty && !custom;
   const message = quoteMessage(quote);
+
+  function onGuestsInput(value: string) {
+    const digits = value.replace(/[^0-9]/g, "").slice(0, 5);
+    setDraft(digits);
+    const n = parseInt(digits, 10);
+    setBelowMin(Number.isFinite(n) && n < GUEST_LIMITS.min);
+    // Update live while typing, but don't force the minimum until the field is left
+    // (so typing "1" on the way to "15" isn't rewritten).
+    if (n >= GUEST_LIMITS.min) quoteStore.setGuests(n);
+  }
+
+  function commitGuests() {
+    const n = parseInt(draft ?? "", 10);
+    if (Number.isFinite(n) && n < GUEST_LIMITS.min) quoteStore.setGuests(GUEST_LIMITS.min);
+    else setBelowMin(false);
+    setDraft(null); // empty or invalid: fall back to the last good number
+  }
+
+  function stepGuests(delta: number) {
+    setDraft(null);
+    setBelowMin(false);
+    quoteStore.setGuests(quote.guests + delta);
+  }
 
   function rollOff() {
     if (prefersReducedMotion()) return;
@@ -159,7 +190,7 @@ export default function QuoteBuilder() {
   function send(kind: "form" | "wa", e: React.MouseEvent<HTMLAnchorElement>) {
     // Ctrl/Cmd/Shift/middle-click: let the browser do its own thing.
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (empty) {
+    if (blocked) {
       e.preventDefault();
       setStatus(STATION_BUILDER.pickFirst);
       return;
@@ -191,7 +222,8 @@ export default function QuoteBuilder() {
     }, OPEN_AFTER_MS);
   }
 
-  const dots = DOTS[quote.tier];
+  const dots = Math.min(MAX_DOTS, Math.ceil(quote.guests / GUESTS_PER_DOT));
+  const barNames = quote.bars.map((s) => BARS.find((b) => b.slug === s)!.name).join(" · ");
 
   return (
     <section ref={root} className={styles.builder} aria-labelledby="builder-title">
@@ -206,18 +238,61 @@ export default function QuoteBuilder() {
 
           <fieldset className={styles.field} data-reveal>
             <legend className={styles.legend}>{STATION_BUILDER.guestsLabel}</legend>
+
+            {/* Exact number, with big −/+ for thumbs. Text input + numeric keypad (no spinner quirks). */}
+            <div className={styles.guests}>
+              <button
+                type="button"
+                className={styles.step}
+                aria-label={STATION_BUILDER.fewer}
+                disabled={quote.guests <= GUEST_LIMITS.min}
+                onClick={() => stepGuests(-1)}
+              >
+                −
+              </button>
+              <input
+                className={styles.guestInput}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                aria-label={STATION_BUILDER.guestsInput}
+                aria-describedby="guests-help"
+                value={draft ?? String(quote.guests)}
+                onChange={(e) => onGuestsInput(e.target.value)}
+                onBlur={commitGuests}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              />
+              <button type="button" className={styles.step} aria-label={STATION_BUILDER.more} onClick={() => stepGuests(1)}>
+                +
+              </button>
+            </div>
+            <p id="guests-help" className={styles.guestHelp} aria-live="polite">
+              {belowMin ? STATION_BUILDER.minHint(GUEST_LIMITS.min) : tier === null ? STATION_BUILDER.overMax(GUEST_LIMITS.max) : STATION_BUILDER.pricedAt(TIERS[tier].label)}
+            </p>
+
+            {/* Quick picks: set the top of each range. */}
             <div className={styles.tiers}>
               {TIERS.map((t, i) => (
-                <label key={t.id} className={styles.tier}>
-                  <input type="radio" name="tier" checked={quote.tier === i} onChange={() => quoteStore.setTier(i)} />
-                  <span>{t.label}</span>
-                </label>
+                <button
+                  key={t.id}
+                  type="button"
+                  className={styles.tier}
+                  aria-pressed={tier === i}
+                  onClick={() => stepGuests(t.upTo - quote.guests)}
+                >
+                  {t.label}
+                </button>
               ))}
             </div>
+
             <div className={styles.dots} aria-hidden="true">
               {Array.from({ length: MAX_DOTS }, (_, i) => (
-                <i key={i} data-on={i < dots} style={{ "--i": i < dots ? i - (quote.tier ? DOTS[quote.tier - 1] : 0) : 0 } as React.CSSProperties} />
+                <i key={i} data-on={i < dots} style={{ "--i": i } as React.CSSProperties} />
               ))}
+              <b className={styles.more} data-on={custom}>
+                +
+              </b>
             </div>
           </fieldset>
 
@@ -237,7 +312,7 @@ export default function QuoteBuilder() {
                   >
                     <span className={styles.swatch} style={{ background: `linear-gradient(135deg, ${b.colors[0]}, ${b.colors[1]})` }} />
                     {b.name}
-                    <span className={styles.chipPrice}>{money(b.prices[quote.tier])}</span>
+                    {tier !== null && <span className={styles.chipPrice}>{money(b.prices[tier])}</span>}
                   </button>
                 );
               })}
@@ -294,15 +369,21 @@ export default function QuoteBuilder() {
 
           <p className={styles.trayLabel}>{STATION_BUILDER.trayLabel}</p>
           <p className={styles.trayList} aria-live="polite">
-            {empty
-              ? STATION_BUILDER.emptyTray
-              : `${quote.bars.map((s) => BARS.find((b) => b.slug === s)!.name).join(" · ")} — ${TIERS[quote.tier].label}`}
+            {empty ? STATION_BUILDER.emptyTray : barNames}
           </p>
 
-          <p className={styles.estimateLabel}>{STATION_BUILDER.estimateLabel}</p>
-          <p className={styles.estimate} aria-live="polite">
-            <span ref={totalEl}>{money(total)}</span>
-          </p>
+          {custom ? (
+            <p className={styles.custom} aria-live="polite">
+              {STATION_BUILDER.customQuote}
+            </p>
+          ) : (
+            <>
+              <p className={styles.estimateLabel}>{STATION_BUILDER.estimateLabel}</p>
+              <p className={styles.estimate} aria-live="polite">
+                <span ref={totalEl}>{money(total)}</span>
+              </p>
+            </>
+          )}
           <p className={styles.note}>{STATIONS_INTRO.bookingNote}</p>
 
           <div className={styles.actions}>
@@ -311,7 +392,7 @@ export default function QuoteBuilder() {
               href={BOOKING_FORM_URL}
               target="_blank"
               rel="noopener"
-              aria-disabled={empty}
+              aria-disabled={blocked}
               onClick={(e) => send("form", e)}
             >
               {STATION_BUILDER.sendForm}
@@ -321,7 +402,7 @@ export default function QuoteBuilder() {
               href={waLink(message)}
               target="_blank"
               rel="noopener"
-              aria-disabled={empty}
+              aria-disabled={blocked}
               onClick={(e) => send("wa", e)}
             >
               {STATION_BUILDER.sendWhatsApp}

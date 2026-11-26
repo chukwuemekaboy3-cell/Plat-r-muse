@@ -51,8 +51,19 @@ export const STATION_BUILDER = {
   close: "Close",
   menuLabel: "Menu",
   pricesLabel: "Prices",
-  message: (tier: string, bars: string[], total: string) =>
-    `Hello Plat’r Muse, I’d like a quote for a station.\n\nGuests: ${tier}\nBars: ${bars.join(", ")}\nEstimated total: ${total}`,
+  // Exact guest count
+  guestsInput: "Number of guests",
+  fewer: "Fewer guests",
+  more: "More guests",
+  minHint: (min: number) => `Minimum ${min} ${min === 1 ? "guest" : "guests"}.`,
+  pricedAt: (tier: string) => `Priced at ${tier}`,
+  overMax: (max: number) => `Over ${max} guests: custom quote`,
+  // Above GUEST_LIMITS.max (src/data/stations.ts)
+  customQuote: "Larger event? We’ll send a custom quote.",
+  message: (guests: number, tier: string, bars: string[], total: string) =>
+    `Hello Plat’r Muse, I’d like a quote for a station.\n\nGuests: ${guests} (${tier} price)\nBars: ${bars.join(", ")}\nEstimated total: ${total}`,
+  customMessage: (guests: number, bars: string[]) =>
+    `Hello Plat’r Muse, I’d like a custom quote for a larger event.\n\nGuests: ${guests}` + (bars.length ? `\nBars: ${bars.join(", ")}` : ""),
 };
 
 export const OCCASIONS = {
