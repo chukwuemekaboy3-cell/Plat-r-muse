@@ -17,9 +17,13 @@ const TONES: [string, string][] = [
 ];
 
 /**
- * "Five ways to feast" served one course at a time: the section pins, and each scroll step
- * slides the next dish onto the platter while the last one is cleared away.
- * Reduced motion / no JS: a plain list of the five services.
+ * "Five ways to feast".
+ * - Desktop (motion): a light pinned platter. The pin lasts under one screen of scrolling and
+ *   has no snapping, so a flick or two of the wheel gets through it, in either direction.
+ * - Phones: no pinning at all. A horizontal swipe row (native scroll-snap, sideways only), so
+ *   vertical scrolling is never blocked.
+ * - Reduced motion on desktop / no JS: a plain list.
+ * A "Skip" link jumps to the next section (keyboard users, anyone in a hurry).
  */
 export default function Courses() {
   const root = useRef<HTMLElement>(null);
@@ -29,7 +33,8 @@ export default function Courses() {
     () => {
       const el = root.current!;
       const mm = gsap.matchMedia();
-      mm.add(MQ.motion, () => {
+      // Desktop only: phones keep the native swipe row (no pin, nothing trapped).
+      mm.add(MQ.desktop, () => {
         el.dataset.mode = "tour";
         const q = gsap.utils.selector(el);
         const dishes = q<HTMLElement>("[data-dish]");
@@ -46,9 +51,10 @@ export default function Courses() {
             trigger: q("[data-pin]")[0],
             pin: true,
             start: "top top",
-            end: () => `+=${(n - 1) * window.innerHeight * 0.85}`,
-            scrub: 0.6,
-            snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.5 }, ease: "power1.inOut", delay: 0.05 },
+            // Was (n-1) x 0.85 screens (~3.4) with snapping: every step "caught". Now under one
+            // screen for all five courses, no snap, light scrub: one or two wheel flicks.
+            end: () => `+=${window.innerHeight * 0.9}`,
+            scrub: 0.4,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const i = String(Math.round(self.progress * (n - 1)) + 1).padStart(2, "0");
@@ -79,10 +85,15 @@ export default function Courses() {
       <div className={styles.pin} data-pin>
         <div className={`wrap ${styles.inner}`}>
           <header className={styles.head}>
-            <p className="kicker">{SERVICES.kicker}</p>
-            <h2 id="courses-title" className={styles.title}>
-              {SERVICES.title}
-            </h2>
+            <div>
+              <p className="kicker">{SERVICES.kicker}</p>
+              <h2 id="courses-title" className={styles.title}>
+                {SERVICES.title}
+              </h2>
+            </div>
+            <TransitionLink href="#stations-teaser" className="skip-link" aria-label="Skip to the next section">
+              Skip
+            </TransitionLink>
           </header>
 
           <div className={styles.stage}>
@@ -98,6 +109,10 @@ export default function Courses() {
             <ol className={styles.list}>
               {SERVICES.items.map((s, i) => (
                 <li key={s.href} className={styles.course} data-course>
+                  {/* Phone swipe row only (the desktop tour uses the platter instead). */}
+                  <div className={styles.cardDish} aria-hidden="true">
+                    <Placeholder label={s.title} colors={TONES[i % TONES.length]} sizes="60vw" />
+                  </div>
                   <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
                   <h3 className={styles.name}>
                     <TransitionLink href={s.href} className={styles.link} data-cursor="Serve">

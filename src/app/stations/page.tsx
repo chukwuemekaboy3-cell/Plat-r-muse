@@ -29,7 +29,7 @@ export default function StationsPage() {
 
       <StationsScroller />
 
-      <section className={`wrap ${styles.after}`}>
+      <section id="coming-soon" className={`wrap ${styles.after}`}>
         <p className={styles.soon} data-reveal>
           <span className={styles.tag}>{STATIONS_INTRO.comingSoonTag}</span>
           {COMING_SOON}

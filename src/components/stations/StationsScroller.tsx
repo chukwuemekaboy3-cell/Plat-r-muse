@@ -12,6 +12,7 @@ import { money } from "@/lib/money";
 import { quoteStore, useQuote } from "@/lib/stationQuote";
 import Placeholder from "../Placeholder";
 import { getLenis, scrollToTarget } from "../SmoothScroll";
+import { TransitionLink } from "../TransitionLink";
 import styles from "./StationsScroller.module.css";
 
 const N = BARS.length;
@@ -19,9 +20,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The seven bars.
- * Desktop (motion): pinned horizontal scroll, one full-height panel per bar; the background
- * crossfades between each bar's colour wash (opacity layers). Snaps per bar.
- * Phone / reduced motion: vertical stack, each panel in its own wash (revealed on scroll).
+ * Desktop (motion): a short pinned horizontal pan, one full-height panel per bar; the background
+ * crossfades between each bar's colour wash (opacity layers). No snapping.
+ * Phones: a sideways swipe row (native scroll-snap), never pinned. Reduced motion on desktop:
+ * a vertical stack. A "Skip" link jumps past the section.
  * Opening a bar grows its photo into a full-page menu view with GSAP Flip.
  */
 export default function StationsScroller() {
@@ -49,9 +51,11 @@ export default function StationsScroller() {
             trigger: q("[data-pin]")[0],
             pin: true,
             start: "top top",
-            end: () => `+=${dist()}`,
-            scrub: 0.6,
-            snap: { snapTo: 1 / (N - 1), duration: { min: 0.2, max: 0.5 }, delay: 0.05, ease: "power1.inOut" },
+            // Was the full track width (~6 screens of scrolling) with a snap on every bar. Now a
+            // short, unsnapped pin (~1 screen): a flick or two moves through all seven bars,
+            // and scrolling back up never catches.
+            end: () => `+=${window.innerHeight}`,
+            scrub: 0.4,
             invalidateOnRefresh: true,
           },
         });
@@ -70,8 +74,10 @@ export default function StationsScroller() {
         const i = BARS.findIndex((b) => `#${b.slug}` === decodeURIComponent(window.location.hash));
         if (i < 0) return;
         const st = rail.current;
+        const panel = q<HTMLElement>("[data-panel]")[i];
         if (st) scrollToTarget(st.start + ((st.end - st.start) * i) / (N - 1), true);
-        else scrollToTarget(q<HTMLElement>("[data-panel]")[i], true);
+        // Phone swipe row: bring the row into view and slide it to that bar.
+        else panel.scrollIntoView({ block: "start", inline: "start" });
       };
       // Two frames: after SmoothScroll's route reset and ScrollTrigger.refresh.
       let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(goToHash)));
@@ -158,6 +164,10 @@ export default function StationsScroller() {
             <span key={b.slug} data-wash className={styles.wash} style={{ "--c1": b.colors[0], "--c2": b.colors[1] } as React.CSSProperties} />
           ))}
         </div>
+
+        <TransitionLink href="#coming-soon" className={`skip-link ${styles.skip}`} aria-label="Skip to the next section">
+          Skip
+        </TransitionLink>
 
         <div className={styles.track} data-track>
           {BARS.map((b, i) => (

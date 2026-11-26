@@ -1,10 +1,14 @@
-/* ───── Default (reduced motion / no JS): a clean list of the five services ───── */
+/* ───── Default: phones get a sideways swipe row; desktop without motion gets a list ───── */
 .courses {
   padding-block: var(--space-section);
 }
 
 .head {
-  margin-bottom: 48px;
+  margin-bottom: 40px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .title {
@@ -33,6 +37,56 @@
   column-gap: 12px;
   padding: 26px 0;
   border-bottom: 1px solid var(--line);
+}
+
+/* Dish image: shown on the phone swipe cards only. */
+.cardDish {
+  display: none;
+}
+
+/* Phones: a horizontal swipe row. Native scroll-snap acts sideways only, so the page always
+   scrolls vertically past it (no pin, no trapping). */
+@media (max-width: 767px) {
+  .list {
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 320px);
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding: 4px var(--gutter) 18px;
+    margin-inline: calc(var(--gutter) * -1);
+    border-top: 0;
+    scrollbar-width: none;
+  }
+  .list::-webkit-scrollbar {
+    display: none;
+  }
+  .course {
+    scroll-snap-align: start;
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding: 14px 14px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .cardDish {
+    display: block;
+    position: relative;
+    width: 72%;
+    aspect-ratio: 1;
+    margin: 4px auto 16px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .num {
+    grid-row: auto;
+    font-size: 15px;
+    letter-spacing: 0.3em;
+    margin-bottom: 6px;
+  }
 }
 
 .num {

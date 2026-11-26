@@ -230,3 +230,45 @@
     align-self: center;
   }
 }
+
+/* ───── Skip link: above the row/stack; floats top-right inside the desktop rail ───── */
+.skip {
+  display: flex;
+  width: fit-content;
+  margin: 0 var(--gutter) 14px auto;
+}
+.scroller[data-mode="rail"] .skip {
+  position: absolute;
+  top: calc(var(--header-h) + 16px);
+  right: max(var(--gutter), (100vw - var(--max)) / 2);
+  z-index: 2;
+  margin: 0;
+}
+
+/* ───── Phones: a sideways swipe row instead of seven stacked panels. Native scroll-snap acts
+   sideways only, so vertical scrolling is never blocked. ───── */
+@media (max-width: 767px) {
+  .track {
+    grid-auto-flow: column;
+    grid-auto-columns: 84vw;
+    gap: 14px;
+    width: auto;
+    margin: 0;
+    padding: 4px var(--gutter) 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .panel {
+    scroll-snap-align: start;
+    align-content: start;
+  }
+  .name {
+    font-size: clamp(36px, 10vw, 56px);
+  }
+}

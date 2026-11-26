@@ -9,7 +9,7 @@ import styles from "./Sections.module.css";
 
 export function StationsTeaser() {
   return (
-    <section className={`${styles.section} ${styles.alt}`} aria-labelledby="stations-title">
+    <section id="stations-teaser" className={`${styles.section} ${styles.alt}`} aria-labelledby="stations-title">
       <div className="wrap">
         <div data-reveal>
           <p className="kicker">{STATIONS_INTRO.kicker}</p>
