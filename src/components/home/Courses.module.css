@@ -1,0 +1,192 @@
+/* ───── Default (reduced motion / no JS): a clean list of the five services ───── */
+.courses {
+  padding-block: var(--space-section);
+}
+
+.head {
+  margin-bottom: 48px;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  margin-top: 14px;
+}
+
+.platter,
+.counter {
+  display: none;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.course {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  column-gap: 12px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.num {
+  grid-row: span 2;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--acc);
+}
+
+.name {
+  font-size: var(--fs-h3);
+}
+
+/* Whole row is the link target. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.course:has(.link:focus-visible) {
+  outline: 2px solid var(--btn);
+  outline-offset: 4px;
+}
+
+.text {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 30em;
+}
+
+/* ───── Tour mode (motion allowed): pinned platter, one course at a time ───── */
+.courses[data-mode="tour"] {
+  padding-block: 0;
+}
+
+.courses[data-mode="tour"] .pin {
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-top: var(--header-h);
+}
+
+.courses[data-mode="tour"] .inner {
+  width: min(var(--max), 100% - var(--gutter) * 2);
+}
+
+.courses[data-mode="tour"] .head {
+  margin-bottom: clamp(16px, 4vh, 40px);
+}
+
+.courses[data-mode="tour"] .title {
+  font-size: clamp(34px, 5.4vw, 72px);
+}
+
+.courses[data-mode="tour"] .stage {
+  display: grid;
+  grid-template-areas:
+    "platter"
+    "text";
+  justify-items: center;
+  gap: clamp(16px, 4vh, 36px);
+}
+
+.courses[data-mode="tour"] .platter {
+  grid-area: platter;
+  display: block;
+  position: relative;
+  width: min(68vw, 44svh, 440px);
+  aspect-ratio: 1;
+}
+
+.plate {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 66%, rgba(233, 213, 190, 0.1) 67%, rgba(233, 213, 190, 0.03) 70%, transparent 71%),
+    radial-gradient(circle at 35% 28%, rgba(241, 230, 214, 0.1), transparent 45%),
+    radial-gradient(circle, #1b1512 0 72%, #120e0c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 190, 0.14),
+    0 40px 80px rgba(0, 0, 0, 0.55);
+}
+
+.dish {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  will-change: transform, opacity;
+}
+
+.courses[data-mode="tour"] .list {
+  grid-area: text;
+  display: grid;
+  border: 0;
+  width: min(100%, 520px);
+}
+
+.courses[data-mode="tour"] .course {
+  grid-area: 1 / 1;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.courses[data-mode="tour"] .num {
+  grid-row: auto;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  margin-bottom: 8px;
+}
+
+.courses[data-mode="tour"] .name {
+  font-size: clamp(32px, 4.6vw, 56px);
+}
+
+.courses[data-mode="tour"] .counter {
+  display: block;
+  grid-area: platter;
+  align-self: start;
+  justify-self: end;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .courses[data-mode="tour"] .stage {
+    grid-template-areas: "platter text";
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    justify-items: start;
+  }
+  .courses[data-mode="tour"] .platter {
+    justify-self: center;
+    width: min(40vw, 62svh, 520px);
+  }
+  .courses[data-mode="tour"] .course {
+    text-align: left;
+    justify-items: start;
+  }
+  .courses[data-mode="tour"] .counter {
+    grid-area: text;
+    align-self: end;
+    justify-self: start;
+  }
+}

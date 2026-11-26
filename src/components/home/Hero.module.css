@@ -1,0 +1,131 @@
+.hero {
+  position: relative;
+  min-height: calc(100svh - var(--header-h));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding-block: 72px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(60% 55% at 72% 28%, rgba(159, 133, 116, 0.34), transparent 62%),
+    radial-gradient(45% 40% at 14% 86%, rgba(233, 213, 190, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b0908, #100c0a);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bokeh {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233, 196, 150, 0.22), transparent 70%);
+  animation: drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.b1 {
+  width: 260px;
+  height: 260px;
+  right: 6%;
+  top: 12%;
+}
+.b2 {
+  width: 170px;
+  height: 170px;
+  right: 28%;
+  bottom: 12%;
+  animation-delay: -5s;
+}
+.b3 {
+  width: 130px;
+  height: 130px;
+  left: 4%;
+  top: 18%;
+  animation-delay: -9s;
+}
+@keyframes drift {
+  to {
+    transform: translate(24px, -30px) scale(1.15);
+  }
+}
+
+.inner {
+  position: relative;
+}
+
+.title {
+  font-size: var(--fs-h1);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin: 22px 0 28px;
+  max-width: 11ch;
+}
+.title em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--btn);
+}
+
+/* SplitText output: words clip the rising letters like a mask. */
+.word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+  vertical-align: top;
+}
+.char {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 50% 90%;
+}
+/* The nudged word must not clip its leaning letters. */
+.title em .word {
+  overflow: visible;
+}
+
+.sub {
+  max-width: 30em;
+  color: var(--muted);
+  font-size: var(--fs-lead);
+  margin-bottom: 36px;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Pre-hide what GSAP will reveal (only when motion is allowed and JS will run).
+   If JS never takes over, a 3s fallback shows everything. */
+:global(html.motion-ok) .hero[data-pending] [data-hero-title],
+:global(html.motion-ok) .hero[data-pending] [data-hero-fade] {
+  opacity: 0;
+  animation: hero-fallback 0.4s 3s forwards;
+}
+@keyframes hero-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bokeh {
+    animation: none;
+  }
+}

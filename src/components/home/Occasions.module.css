@@ -1,0 +1,70 @@
+.occasions {
+  padding-block: var(--space-section);
+  overflow: clip;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  max-width: 12ch;
+}
+
+.marquee {
+  margin-block: clamp(36px, 7vw, 72px);
+  border-block: 1px solid var(--line);
+  padding-block: clamp(14px, 2.4vw, 26px);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.run {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(44px, 9vw, 120px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.sep {
+  font-style: normal;
+  font-size: 0.3em;
+  color: var(--acc);
+  margin-inline: 0.9em;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 28px 32px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.grid h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.grid p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    display: none;
+  }
+  .grid {
+    margin-top: 40px;
+  }
+}

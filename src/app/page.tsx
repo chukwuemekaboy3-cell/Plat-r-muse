@@ -1,18 +1,21 @@
-import { HERO } from "@/data/content";
-import RouteStub from "@/components/RouteStub";
+import PageShell from "@/components/PageShell";
+import Hero from "@/components/home/Hero";
+import Courses from "@/components/home/Courses";
+import Occasions from "@/components/home/Occasions";
+import HowItWorks from "@/components/home/HowItWorks";
+import { Faq, FinalCta, Kitchen, StationsTeaser } from "@/components/home/Sections";
 
-// Temporary home — replaced by the real home page in step 3.
 export default function Home() {
   return (
-    <RouteStub
-      kicker={HERO.kicker}
-      title={`${HERO.headlineLead} ${HERO.headlineEm}`}
-      lead={HERO.sub}
-      links={[
-        { href: "/stations", label: "Stations" },
-        { href: "/order", label: "Order food" },
-        { href: "/cart", label: "Cart" },
-      ]}
-    />
+    <PageShell>
+      <Hero />
+      <Courses />
+      <StationsTeaser />
+      <Occasions />
+      <Kitchen />
+      <HowItWorks />
+      <Faq />
+      <FinalCta />
+    </PageShell>
   );
 }
