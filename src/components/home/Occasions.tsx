@@ -51,7 +51,7 @@ export default function Occasions() {
   return (
     <section ref={root} className={styles.occasions} aria-labelledby="occasions-title">
       <div className="wrap">
-        <h2 id="occasions-title" className={styles.title}>
+        <h2 id="occasions-title" className={styles.title} data-reveal>
           {OCCASIONS.title}
         </h2>
       </div>
@@ -73,7 +73,7 @@ export default function Occasions() {
 
       <ul className={`wrap ${styles.grid}`}>
         {OCCASIONS.items.map((o) => (
-          <li key={o.title}>
+          <li key={o.title} data-reveal>
             <h3>{o.title}</h3>
             <p>{o.text}</p>
           </li>

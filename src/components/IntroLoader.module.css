@@ -18,7 +18,7 @@
 }
 
 /* Start undrawn so the server-rendered frame never flashes the finished cloche. */
-.mark [data-reveal],
+.mark [data-draw],
 .mark [data-plate] {
   transform: scaleX(0);
   transform-box: fill-box;

@@ -13,8 +13,10 @@ type QuickTo = ReturnType<typeof gsap.quickTo>;
 
 /**
  * Letters of "remembered." lean and widen away from a pointer.
- * Mouse: the real pointer. Touch: device tilt if available, else a slow idle sweep.
- * Only runs while the hero is on screen.
+ * Mouse: the real pointer. Touch: device tilt if available, else a slow idle sweep, plus a
+ * wobble when you start scrolling (letters lean against the scroll, then settle).
+ * The mode follows the input live (gsap.matchMedia), so switching mouse <-> touch
+ * (or toggling DevTools device mode) never leaves it frozen. Only runs while the hero is on screen.
  */
 function startNudge(chars: HTMLElement[], area: HTMLElement): () => void {
   const set = chars.map((el) => ({
@@ -35,6 +37,7 @@ function startNudge(chars: HTMLElement[], area: HTMLElement): () => void {
     word = { left: first.left + window.scrollX, width: last.right - first.left, y: first.top + first.height / 2 + window.scrollY };
   };
   const RADIUS = 260;
+  let lean = 0; // extra rotation from scroll velocity (touch mode)
   const apply = (px: number, py: number) => {
     centers.forEach((c, i) => {
       const dx = c.x - px;
@@ -43,45 +46,60 @@ function startNudge(chars: HTMLElement[], area: HTMLElement): () => void {
       const s = Math.max(0, 1 - d / RADIUS);
       const push = s * s;
       const nx = dx / d;
-      set[i].x(nx * push * 18);
-      set[i].r(nx * push * 10);
+      // Alternate letters lean a touch differently so a scroll wobble feels loose, not rigid.
+      const wobble = lean * (i % 2 ? 0.8 : 1.15);
+      set[i].x(nx * push * 18 + wobble * 0.6);
+      set[i].r(nx * push * 10 + wobble);
       set[i].sx(1 + push * 0.16);
       set[i].sy(1 - push * 0.06);
     });
   };
 
   measure();
-  const cleanups: (() => void)[] = [];
   let visible = true;
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
   io.observe(area);
-  cleanups.push(() => io.disconnect());
   window.addEventListener("resize", measure);
-  cleanups.push(() => window.removeEventListener("resize", measure));
 
-  if (window.matchMedia("(pointer: fine)").matches) {
-    const onMove = (e: PointerEvent) => visible && apply(e.pageX, e.pageY);
+  const mm = gsap.matchMedia();
+
+  mm.add("(pointer: fine)", () => {
+    const onMove = (e: PointerEvent) => visible && e.pointerType === "mouse" && apply(e.pageX, e.pageY);
     window.addEventListener("pointermove", onMove, { passive: true });
-    cleanups.push(() => window.removeEventListener("pointermove", onMove));
-  } else {
-    // Touch: prefer device tilt (Android needs no permission); fall back to an idle sweep.
+    return () => window.removeEventListener("pointermove", onMove);
+  });
+
+  mm.add("(pointer: coarse), (pointer: none)", () => {
+    // Prefer device tilt (Android needs no permission); fall back to an idle sweep.
     let tilt: number | null = null;
     const onTilt = (e: DeviceOrientationEvent) => {
       if (e.gamma !== null) tilt = Math.max(-30, Math.min(30, e.gamma));
     };
-    window.addEventListener("deviceorientation", onTilt);
-    cleanups.push(() => window.removeEventListener("deviceorientation", onTilt));
-    const tick = (time: number) => {
+    // Scroll velocity -> lean (decays back to 0 every tick).
+    let lastY = window.scrollY;
+    const tick = (time: number, delta: number) => {
+      const y = window.scrollY;
+      const v = (y - lastY) / Math.max(delta, 1); // px per ms
+      lastY = y;
+      lean += (Math.max(-14, Math.min(14, -v * 9)) - lean) * 0.18;
       if (!visible) return;
       const mid = word.left + word.width / 2;
-      const px = tilt !== null ? mid + (tilt / 30) * word.width * 0.6 : word.left + (0.5 + 0.5 * Math.sin(time * 0.7)) * word.width;
-      apply(px, word.y - 90);
+      const px = tilt !== null ? mid + (tilt / 30) * word.width * 0.6 : word.left + (0.5 + 0.5 * Math.sin(time * 0.9)) * word.width;
+      apply(px, word.y - 70);
     };
+    window.addEventListener("deviceorientation", onTilt);
     gsap.ticker.add(tick);
-    cleanups.push(() => gsap.ticker.remove(tick));
-  }
+    return () => {
+      window.removeEventListener("deviceorientation", onTilt);
+      gsap.ticker.remove(tick);
+      lean = 0;
+    };
+  });
+
   return () => {
-    cleanups.forEach((c) => c());
+    mm.revert();
+    io.disconnect();
+    window.removeEventListener("resize", measure);
     gsap.killTweensOf(chars);
   };
 }

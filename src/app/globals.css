@@ -208,6 +208,19 @@ html.has-cursor * {
   cursor: none !important;
 }
 
+/* Scroll reveals (RevealScope): pre-hidden only while JS hasn't taken over yet.
+   If JS never runs, the 3s fallback shows everything. */
+html.motion-ok [data-reveal-scope][data-pending] [data-reveal],
+html.motion-ok [data-reveal-scope][data-pending] [data-reveal-roll] {
+  opacity: 0;
+  animation: reveal-fallback 0.4s 3s forwards;
+}
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
 /* Intro loader: hide it before paint on repeat visits */
 html.seen-intro [data-intro] {
   display: none;

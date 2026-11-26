@@ -11,7 +11,11 @@ type Props = {
   className?: string;
 };
 
-/** Pulls its child toward the pointer and springs back on leave. Mouse only, no reduced motion. */
+/**
+ * Mouse: pulls its child toward the pointer and springs back on leave.
+ * Touch: a soft press — the button sinks under your finger and springs back on release.
+ * Switches live with the input type. Off with reduced motion.
+ */
 export default function Magnetic({ children, strength = 0.35, className }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -39,6 +43,21 @@ export default function Magnetic({ children, strength = 0.35, className }: Props
         return () => {
           el.removeEventListener("pointermove", onMove);
           el.removeEventListener("pointerleave", onLeave);
+        };
+      });
+      mm.add(MQ.touch, () => {
+        const el = ref.current!;
+        const press = () => gsap.to(el, { scale: 0.93, duration: 0.12, ease: "power2.out", overwrite: "auto" });
+        const release = () => gsap.to(el, { scale: 1, duration: 0.7, ease: "elastic.out(1.1, 0.35)", overwrite: "auto" });
+        el.addEventListener("pointerdown", press, { passive: true });
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+        return () => {
+          el.removeEventListener("pointerdown", press);
+          el.removeEventListener("pointerup", release);
+          el.removeEventListener("pointercancel", release);
+          el.removeEventListener("pointerleave", release);
         };
       });
       return () => mm.revert();

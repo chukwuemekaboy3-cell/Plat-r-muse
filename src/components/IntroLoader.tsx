@@ -26,7 +26,7 @@ export default function IntroLoader() {
       const tl = gsap.timeline({ onComplete: () => setGone(true) });
 
       tl.fromTo(q("[data-plate]"), { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out", svgOrigin: "120 152" })
-        .fromTo(q("[data-reveal]"), { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.inOut", svgOrigin: "20 0" }, 0.15)
+        .fromTo(q("[data-draw]"), { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.inOut", svgOrigin: "20 0" }, 0.15)
         .fromTo(q("[data-knob]"), { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", svgOrigin: "120 38" }, 0.5)
         // Lift: the hero starts arriving the moment the dome leaves the plate.
         .add(markIntroDone, 0.78)
@@ -59,7 +59,7 @@ export default function IntroLoader() {
       <svg className={styles.mark} viewBox="0 0 240 200">
         <defs>
           <clipPath id={clipId}>
-            <rect data-reveal x="20" y="0" width="200" height="160" />
+            <rect data-draw x="20" y="0" width="200" height="160" />
           </clipPath>
         </defs>
 

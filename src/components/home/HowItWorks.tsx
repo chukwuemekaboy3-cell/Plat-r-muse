@@ -53,7 +53,7 @@ export default function HowItWorks() {
   return (
     <section ref={root} id="how" className={styles.how} aria-labelledby="how-title">
       <div className={`wrap ${styles.inner}`}>
-        <header>
+        <header data-reveal>
           <p className="kicker">{HOW.kicker}</p>
           <h2 id="how-title" className={styles.title}>
             {HOW.title}

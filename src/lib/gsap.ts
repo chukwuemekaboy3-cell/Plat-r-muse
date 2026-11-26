@@ -18,6 +18,8 @@ export const MQ = {
   motion: "(prefers-reduced-motion: no-preference)",
   reduced: "(prefers-reduced-motion: reduce)",
   fine: "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+  /** Touch screens (phones, tablets): use for touch replacements of mouse-only effects. */
+  touch: "(pointer: coarse) and (prefers-reduced-motion: no-preference)",
   desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
 } as const;
 
