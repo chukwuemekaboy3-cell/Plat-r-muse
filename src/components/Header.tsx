@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BOOKING_FORM_URL } from "@/data/site";
-import { useCart } from "@/context/CartContext";
-import { CART_BUMP_EVENT } from "@/lib/flyToCart";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { TransitionLink } from "./TransitionLink";
+import CartTray from "./CartTray";
 import styles from "./Header.module.css";
 
 const NAV = [
@@ -17,26 +15,15 @@ const NAV = [
 ];
 
 export default function Header() {
-  const { count } = useCart();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
-  const badge = useRef<HTMLSpanElement>(null);
 
   // Close the mobile menu when the route changes (adjusting state during render, per React docs).
   if (openedAt !== pathname) {
     setOpenedAt(pathname);
     setOpen(false);
   }
-
-  useEffect(() => {
-    const onBump = () => {
-      if (!badge.current || prefersReducedMotion()) return;
-      gsap.fromTo(badge.current, { scale: 1.6 }, { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: true });
-    };
-    window.addEventListener(CART_BUMP_EVENT, onBump);
-    return () => window.removeEventListener(CART_BUMP_EVENT, onBump);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,9 +52,7 @@ export default function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <TransitionLink href="/cart" className={`btn ghost sm ${styles.cart}`} data-cart-target aria-label={`Cart, ${count} items`}>
-            Cart <span ref={badge} className={styles.badge}>{count}</span>
-          </TransitionLink>
+          <CartTray />
           <a className={`btn sm ${styles.book}`} href={BOOKING_FORM_URL} target="_blank" rel="noopener">
             Book
           </a>

@@ -2,26 +2,30 @@
 
 import { gsap, prefersReducedMotion } from "./gsap";
 
-export const CART_BUMP_EVENT = "pm:cart-bump";
+/** Fired when an item lands on the header tray. detail.key = the cart line key. */
+export const CART_LAND_EVENT = "pm:cart-land";
+export type CartLandDetail = { key: string };
 
-function bump() {
-  window.dispatchEvent(new Event(CART_BUMP_EVENT));
+function land(key: string, onLand: () => void) {
+  onLand();
+  window.dispatchEvent(new CustomEvent<CartLandDetail>(CART_LAND_EVENT, { detail: { key } }));
 }
 
 /**
- * Flies a small copy of `from` into the header cart button along a curved path,
- * then bumps the cart count. Only transform/opacity are animated.
+ * Flies a small round copy of `from` (usually the item's photo) onto the header tray along an arc,
+ * then calls onLand (which adds it to the cart) so the count and stack change as it lands.
+ * Transform + opacity only. Reduced motion / no tray: adds immediately.
  */
-export function flyToCart(from: Element | null | undefined): void {
+export function flyToCart(from: Element | null | undefined, key: string, onLand: () => void): void {
   const target = document.querySelector<HTMLElement>("[data-cart-target]");
   if (!from || !target || prefersReducedMotion()) {
-    bump();
+    land(key, onLand);
     return;
   }
 
   const a = from.getBoundingClientRect();
   const b = target.getBoundingClientRect();
-  const size = Math.min(a.width, a.height, 120);
+  const size = Math.max(48, Math.min(a.width, a.height, 110));
 
   const ghost = from.cloneNode(true) as HTMLElement;
   ghost.removeAttribute("id");
@@ -32,27 +36,34 @@ export function flyToCart(from: Element | null | undefined): void {
     top: `${a.top + a.height / 2 - size / 2}px`,
     width: `${size}px`,
     height: `${size}px`,
+    aspectRatio: "auto",
+    right: "auto",
+    bottom: "auto",
     margin: "0",
     borderRadius: "50%",
     overflow: "hidden",
     pointerEvents: "none",
     zIndex: "90",
+    boxShadow: "0 18px 40px rgba(0,0,0,.45)",
     willChange: "transform, opacity",
   });
   document.body.appendChild(ghost);
 
   const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-  const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const dy = b.top + b.height * 0.35 - (a.top + a.height / 2);
+  const flip = dx < 0 ? -1 : 1;
 
-  // x and y use different eases, so the ghost travels on an arc (rises, then dives into the cart).
-  const tl = gsap.timeline({
-    onComplete: () => {
-      ghost.remove();
-      bump();
-    },
-  });
-  tl.to(ghost, { x: dx, duration: 0.85, ease: "power1.inOut" }, 0)
-    .to(ghost, { y: dy, duration: 0.85, ease: "back.in(2.2)" }, 0)
-    .to(ghost, { scale: 0.18, duration: 0.85, ease: "power2.in" }, 0)
-    .to(ghost, { opacity: 0, duration: 0.15 }, 0.72);
+  // x and y use different eases, so the item rises first and then drops onto the tray (an arc).
+  gsap
+    .timeline({
+      onComplete: () => {
+        ghost.remove();
+        land(key, onLand);
+      },
+    })
+    .fromTo(ghost, { scale: 0.6 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, 0)
+    .to(ghost, { x: dx, duration: 0.8, ease: "power1.inOut" }, 0.05)
+    .to(ghost, { y: dy, duration: 0.8, ease: "back.in(1.8)" }, 0.05)
+    .to(ghost, { rotation: 200 * flip, scale: 0.16, duration: 0.8, ease: "power2.in" }, 0.05)
+    .to(ghost, { opacity: 0, duration: 0.1 }, 0.78);
 }
