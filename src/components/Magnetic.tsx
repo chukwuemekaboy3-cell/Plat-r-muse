@@ -1,0 +1,54 @@
+"use client";
+
+import { useRef } from "react";
+import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import styles from "./Magnetic.module.css";
+
+type Props = {
+  children: React.ReactNode;
+  /** How far the element follows the pointer (0–1). */
+  strength?: number;
+  className?: string;
+};
+
+/** Pulls its child toward the pointer and springs back on leave. Mouse only, no reduced motion. */
+export default function Magnetic({ children, strength = 0.35, className }: Props) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.fine, () => {
+        const el = ref.current!;
+        const inner = el.firstElementChild as HTMLElement | null;
+
+        const onMove = (e: PointerEvent) => {
+          const b = el.getBoundingClientRect();
+          const x = (e.clientX - (b.left + b.width / 2)) * strength;
+          const y = (e.clientY - (b.top + b.height / 2)) * strength;
+          gsap.to(el, { x, y, duration: 0.5, ease: "power3.out", overwrite: "auto" });
+          if (inner) gsap.to(inner, { x: x * 0.35, y: y * 0.35, duration: 0.5, ease: "power3.out", overwrite: "auto" });
+        };
+        const onLeave = () => {
+          gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
+          if (inner) gsap.to(inner, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
+        };
+
+        el.addEventListener("pointermove", onMove, { passive: true });
+        el.addEventListener("pointerleave", onLeave);
+        return () => {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerleave", onLeave);
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: ref, dependencies: [strength] },
+  );
+
+  return (
+    <span ref={ref} className={`${styles.magnetic} ${className ?? ""}`}>
+      {children}
+    </span>
+  );
+}

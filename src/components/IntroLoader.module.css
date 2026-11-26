@@ -1,0 +1,60 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  cursor: pointer;
+}
+
+/* Each half shows one half of the same centred monogram; they slide apart. */
+.half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--bg);
+  will-change: transform;
+}
+.top {
+  top: 0;
+  border-bottom: 1px solid transparent;
+}
+.bottom {
+  bottom: 0;
+}
+
+.mark {
+  position: absolute;
+  left: 50%;
+  width: min(42vw, 220px);
+  height: min(42vw, 220px);
+  transform: translateX(-50%);
+}
+.top .mark {
+  bottom: 0;
+  transform: translate(-50%, 50%);
+}
+.bottom .mark {
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+.draw {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.letters {
+  font-family: var(--font-serif);
+  font-size: 78px;
+  font-weight: 600;
+  fill: var(--btn);
+  fill-opacity: 0;
+  stroke: var(--btn);
+  stroke-width: 0.8;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+}

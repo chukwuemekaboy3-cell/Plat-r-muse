@@ -1,0 +1,110 @@
+// Station bars and guest tiers. Edit prices here. Source: legacy/platr-muse.html
+
+export type Tier = { id: string; label: string };
+
+export const TIERS: Tier[] = [
+  { id: "t50", label: "1–50 guests" },
+  { id: "t75", label: "51–75 guests" },
+  { id: "t100", label: "76–100 guests" },
+];
+
+export type StationBar = {
+  slug: string;
+  name: string;
+  description: string;
+  /** Colour wash for the panel: [light, dark]. */
+  colors: [string, string];
+  menu: string[];
+  /** One price per tier, in naira, same order as TIERS. */
+  prices: [number, number, number];
+  /** Optional photo in /public/images, e.g. "/images/scoop-troop.jpg". */
+  image?: string;
+};
+
+export const BARS: StationBar[] = [
+  {
+    slug: "brain-freeze-bar",
+    name: "Brain Freeze Bar",
+    description:
+      "Slush in bold colours. Alcohol-free for kids, with adult versions for grown-up events.",
+    colors: ["#1d2a33", "#0f1418"],
+    menu: ["Blue Lagoon", "Strawberry Kiss", "Pineapple Punch", "Adult versions on request"],
+    prices: [160000, 210000, 270000],
+  },
+  {
+    slug: "scoop-troop",
+    name: "Scoop Troop",
+    description: "Ice cream with house flavours like zobo sorbet and chin chin crunch.",
+    colors: ["#3a2430", "#150d11"],
+    menu: [
+      "Classics: Vanilla Bean, Double Chocolate",
+      "House flavours: Zobo Sorbet, Chin Chin Crunch, Coconut & Pineapple",
+      "Toppings: sprinkles, chocolate chips, crushed Oreo, Biscoff crumbs, marshmallows, fresh fruit",
+      "Drizzles: chocolate fudge, salted caramel, strawberry, Biscoff sauce",
+      "Served in a cup or cone",
+    ],
+    prices: [200000, 260000, 330000],
+  },
+  {
+    slug: "tiny-stacks",
+    name: "Tiny Stacks",
+    description: "Mini pancakes made fresh and piled high with your favourite toppings.",
+    colors: ["#3b2c1d", "#150f0a"],
+    menu: [
+      "Fluffy mini pancakes, made fresh",
+      "Toppings: strawberries, banana, chocolate chips, sprinkles, Biscoff crumbs",
+      "Drizzles: chocolate, caramel, strawberry, maple",
+      "Whipped cream and powdered sugar",
+    ],
+    prices: [180000, 230000, 290000],
+  },
+  {
+    slug: "waffle-wonderland",
+    name: "Waffle Wonderland",
+    description: "Waffle sticks, crisp and loaded, made for walking around with.",
+    colors: ["#3a3220", "#15120a"],
+    menu: [
+      "Waffle sticks, made fresh",
+      "Toppings: Oreo, berries, Biscoff, marshmallows, sprinkles",
+      "Drizzles: chocolate, caramel, white chocolate",
+      "Whipped cream",
+    ],
+    prices: [190000, 240000, 300000],
+  },
+  {
+    slug: "pop-and-fluff",
+    name: "Pop and Fluff",
+    description: "Popcorn and candy floss, popped and spun to order.",
+    colors: ["#34252c", "#140e11"],
+    menu: [
+      "Popcorn: caramel, butter, chocolate drizzle, rainbow candy",
+      "Candy floss in your event colours",
+      "Sprinkle and edible glitter add-ons",
+    ],
+    prices: [120000, 160000, 210000],
+  },
+  {
+    slug: "little-bites-grill",
+    name: "Little Bites Grill",
+    description: "Sliders, hot dogs and loaded fries, hot off the grill.",
+    colors: ["#2b2a20", "#12120d"],
+    menu: ["Beef and chicken sliders", "Hot dogs with classic sauces", "Loaded fries in cones"],
+    prices: [220000, 290000, 370000],
+  },
+  {
+    slug: "wellness-bar",
+    name: "Wellness Bar",
+    description: "Fresh, light and made for fitness and wellness events.",
+    colors: ["#1f2e25", "#0e1510"],
+    menu: [
+      "Greek yogurt cups with fresh fruit",
+      "Overnight oats",
+      "Chia pudding",
+      "Parfait cups",
+      "Fruit and granola toppings",
+    ],
+    prices: [200000, 260000, 330000],
+  },
+];
+
+export const COMING_SOON = "Charcuterie cart for wine nights and grazing events";

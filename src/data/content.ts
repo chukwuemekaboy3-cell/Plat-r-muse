@@ -1,0 +1,145 @@
+// Page copy, word for word from legacy/platr-muse.html
+
+export const HERO = {
+  kicker: "Plat’r Muse Gourmet Hub · Lagos",
+  headlineLead: "Food made to be",
+  headlineEm: "remembered.",
+  sub: "Gourmet trays, lunch boxes and live dessert stations, styled for every celebration.",
+  ctaPrimary: "Book a station",
+  ctaSecondary: "Order food",
+};
+
+export const SERVICES = {
+  kicker: "What we do",
+  title: "Five ways to feast.",
+  items: [
+    { title: "Stations", text: "Live dessert and snack bars, styled for your event.", href: "/stations" },
+    { title: "Trays & Bowls", text: "Generous, beautifully arranged trays for sharing.", href: "/order/trays" },
+    { title: "Small Bites", text: "Canapés and bite-sized favourites for parties and receptions.", href: "/order/small-bites" },
+    { title: "Surprise Packages", text: "Birthday surprises, food trays and platter boxes.", href: "/order/surprise-packages" },
+    { title: "Corporate Lunch Boxes", text: "Fresh, well-presented lunches for your team.", href: "/order/corporate" },
+  ],
+};
+
+export const STATIONS_INTRO = {
+  kicker: "Stations by Plat’r Muse",
+  title: "An experience, served at your venue.",
+  lead: "Live, styled dessert and snack bars for parties, weddings and corporate events. We bring the cart, the team and the theme. Tap a bar to see its menu and prices.",
+  comingSoonTag: "Coming soon",
+  bookingNote:
+    "Prices depend on your guest count. Once you have decided, fill in the booking form to get your final quote and confirm your date.",
+  bookCta: "Book your station",
+  bookBar: "Book this bar",
+};
+
+export const OCCASIONS = {
+  title: "Made for every occasion.",
+  items: [
+    { title: "Kids & Family", text: "Birthdays and celebrations the little ones will talk about for weeks." },
+    { title: "Weddings & Adult Events", text: "Elegant after-parties, receptions and milestone birthdays, with adult slush on request." },
+    { title: "Fitness & Wellness", text: "Yogurt cups, overnight oats and chia pudding for studios, gym openings and wellness events." },
+    { title: "Corporate Events", text: "Brand the cart for launches, activations and staff celebrations." },
+  ],
+};
+
+export const KITCHEN = {
+  kicker: "From our kitchen",
+  title: "Order gourmet food online.",
+  lead: "Trays and bowls, small bites, surprise packages and corporate lunch boxes, ordered in a few taps.",
+  cta: "Order food",
+};
+
+export const HOW = {
+  kicker: "How it works",
+  title: "Simple from the first message.",
+  steps: [
+    { title: "Tell us about your event", text: "Fill in the booking form with your date, venue, guest count and the bars you love." },
+    { title: "Receive your quote", text: "We reply with a tailored quote for exactly what you chose." },
+    { title: "Secure your date", text: "A deposit confirms your booking, and we take care of the rest." },
+  ],
+};
+
+export const FAQ = {
+  kicker: "Good to know",
+  title: "Questions, answered.",
+  items: [
+    { q: "How far ahead should I book?", a: "As early as you can, especially for December and weekends. Send the booking form and we will confirm availability." },
+    { q: "Do you need power at the venue?", a: "Our machines need electricity. If there is no power at your venue, we can bring a generator for an extra fee." },
+    { q: "What about allergies?", a: "Our products may contain or come into contact with milk, nuts, strawberries and other allergens. Please list any allergies on the booking form." },
+    { q: "Can you match our theme?", a: "Yes. We style the cart and personalise cups, tags and signs to your colours and theme." },
+    { q: "Which areas do you serve?", a: "We serve Lagos. Tell us your venue on the form, and we will confirm any travel fee." },
+    { q: "How do payments work?", a: "A deposit secures your date and the balance is due before the event. The full terms are on the booking form." },
+  ],
+};
+
+export const FINAL_CTA = {
+  kicker: "Let’s plan yours",
+  title: "Ready to make it unforgettable?",
+  primary: "Start your booking",
+  secondary: "See us on Instagram",
+};
+
+export const ORDER_HUB = {
+  kicker: "Order food",
+  title: "What are you craving?",
+  items: [
+    { title: "Trays & Bowls", text: "Rice, pasta, porridge, stews, soups, wraps and proteins, in 5L, 3.5L and 2.4L bowls.", href: "/order/trays" },
+    { title: "Small Bites", text: "Canapés for cocktail hours, receptions and parties.", href: "/order/small-bites" },
+    { title: "Surprise Packages", text: "Classic, Deluxe and VIP packages, delivered as a surprise.", href: "/order/surprise-packages" },
+    { title: "Corporate Lunch Boxes", text: "Fresh lunches for teams and meetings.", href: "/order/corporate" },
+  ],
+  customLead: "Want something custom? Message us on WhatsApp.",
+  customCta: "Chat on WhatsApp",
+};
+
+export const TRAYS_PAGE = {
+  kicker: "Trays & Bowls",
+  title: "Choose your bowl.",
+  lead: "Pick a size, set your quantity and add it to your cart. Menu customisation is available.",
+  customLead: "Want to change something on the menu? Tell us and we’ll customise it for you.",
+  customCta: "Customise on WhatsApp",
+};
+
+export const BITES_PAGE = {
+  kicker: "Small Bites",
+  title: "Canapés.",
+  lead: "Canapés are small, elegant, one-bite finger foods, usually served with a drink in hand. They are easy to eat while standing and chatting, so guests can mingle without plates.",
+  perfectFor: "Perfect for",
+  customLead: "Want your own menu? Tell us what you have in mind and we’ll customise it.",
+  customCta: "Customise on WhatsApp",
+};
+
+export const PACKAGES_PAGE = {
+  kicker: "Surprise Packages",
+  title: "Make someone’s day.",
+  lead: "Pick a package to see what’s inside and how to order.",
+  seeInside: "See what’s inside",
+  dialogNote: "Add it to your cart and check out, or message us to customise.",
+  add: "Add to order",
+  customise: "Customise on WhatsApp",
+};
+
+export const CORPORATE_PAGE = {
+  kicker: "Corporate Lunch Boxes",
+  title: "Lunch, sorted.",
+  lead: "Fresh, well-packed lunch boxes for meetings, trainings and everyday team lunches, delivered to your office. Tell us your headcount, budget and dietary needs, and we’ll send a menu and quote.",
+  cta: "Request a quote on WhatsApp",
+};
+
+export const CART_PAGE = {
+  back: "← Keep shopping",
+  kicker: "Your order",
+  title: "Cart & checkout.",
+  formTitle: "Delivery details",
+  empty: "Your cart is empty.",
+  browse: "Browse the menu",
+  totalLabel: "Total (before delivery)",
+  note: "We’ll confirm your total, delivery fee and payment details on WhatsApp.",
+  place: "Place order on WhatsApp",
+  missing: "Please add your name, phone number and delivery address.",
+  datePlaceholder: "e.g. Saturday 13 Dec, 2pm",
+};
+
+export const FOOTER = {
+  copy: "© 2026 Plat’r Muse Gourmet Hub · Lagos, Nigeria",
+};

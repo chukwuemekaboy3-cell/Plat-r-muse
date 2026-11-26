@@ -1,0 +1,21 @@
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 34px 0 calc(34px + env(safe-area-inset-bottom, 0px));
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+.row a:hover {
+  text-decoration: underline;
+}

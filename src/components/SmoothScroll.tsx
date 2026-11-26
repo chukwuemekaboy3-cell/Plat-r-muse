@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+import { gsap, ScrollTrigger, MQ } from "@/lib/gsap";
+
+let lenis: Lenis | null = null;
+
+/** The active Lenis instance (null with reduced motion). */
+export function getLenis(): Lenis | null {
+  return lenis;
+}
+
+/** Scrolls to an element or the top, through Lenis when it's running. */
+export function scrollToTarget(target: string | HTMLElement | number, immediate = false): void {
+  if (lenis) {
+    lenis.scrollTo(target, { immediate, force: true, offset: typeof target === "number" ? 0 : -80 });
+    return;
+  }
+  if (typeof target === "number") window.scrollTo({ top: target });
+  else {
+    const el = typeof target === "string" ? document.querySelector(target) : target;
+    el?.scrollIntoView({ block: "start" });
+  }
+}
+
+/**
+ * Lenis smooth scroll driven by GSAP's ticker, kept in sync with ScrollTrigger.
+ * Off with reduced motion. Touch keeps native scrolling (syncTouch: false).
+ */
+export default function SmoothScroll() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const mql = window.matchMedia(MQ.motion);
+    let tick: ((time: number) => void) | null = null;
+
+    const start = () => {
+      if (lenis) return;
+      lenis = new Lenis({ autoRaf: false, syncTouch: false, lerp: 0.1, anchors: false });
+      lenis.on("scroll", ScrollTrigger.update);
+      tick = (time: number) => lenis?.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    };
+    const stop = () => {
+      if (tick) gsap.ticker.remove(tick);
+      tick = null;
+      lenis?.destroy();
+      lenis = null;
+    };
+    const sync = () => (mql.matches ? start() : stop());
+
+    sync();
+    mql.addEventListener("change", sync);
+    return () => {
+      mql.removeEventListener("change", sync);
+      stop();
+    };
+  }, []);
+
+  // New route: jump to the top (or the hash) and re-measure scroll triggers.
+  useEffect(() => {
+    const hash = window.location.hash;
+    const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (el) scrollToTarget(el, true);
+    else scrollToTarget(0, true);
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
+
+  return null;
+}

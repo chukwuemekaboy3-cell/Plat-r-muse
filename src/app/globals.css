@@ -1,0 +1,217 @@
+/* Design tokens + base. Brand colours from legacy/platr-muse.html */
+:root {
+  --bg: #0b0908;
+  --bg-2: #14100e;
+  --ink: #f1e6d6;
+  --muted: #b9a892;
+  --line: rgba(233, 213, 190, 0.16);
+  --acc: #c2a48d;
+  --btn: #e9d5be;
+  --btn-ink: #1a1411;
+  --field: #0f0c0a;
+  --banner: #2a1f16;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), Jost, system-ui, sans-serif;
+
+  --gutter: 16px;
+  --max: 1240px;
+  --header-h: 64px;
+  --radius: 18px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Fluid type scale (mobile-first) */
+  --fs-kicker: 11px;
+  --fs-body: 17px;
+  --fs-lead: clamp(17px, 1.6vw, 20px);
+  --fs-h3: clamp(24px, 3vw, 32px);
+  --fs-h2: clamp(40px, 7vw, 88px);
+  --fs-h1: clamp(56px, 13vw, 168px);
+
+  --space-section: clamp(88px, 14vw, 180px);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+    --header-h: 72px;
+    --fs-kicker: 12px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+
+/* Shared utilities */
+.wrap {
+  width: min(var(--max), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+.kicker {
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--acc);
+  font-weight: 400;
+}
+
+.lead {
+  max-width: 36em;
+  color: var(--muted);
+  font-size: var(--fs-lead);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 14px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover {
+  background: #fff;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.btn.ghost:hover {
+  background: rgba(233, 213, 190, 0.1);
+}
+.btn.sm {
+  min-height: 40px;
+  padding: 10px 20px;
+}
+
+/* Form fields */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Hide custom cursor targets' native cursor only when the custom cursor is active */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+/* Intro loader: hide it before paint on repeat visits */
+html.seen-intro [data-intro] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
