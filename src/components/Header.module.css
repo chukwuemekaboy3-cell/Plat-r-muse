@@ -9,6 +9,65 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Hairline along the header's bottom edge. transform-only, so it stays on the compositor. */
+.navLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--acc);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Page is loading (slow network / first compile in dev): wait 120ms, then pulse. */
+:global(html[data-nav-pending]) .navLine {
+  animation: line-pending 1.1s 120ms var(--ease-out) infinite both;
+}
+
+/* Page transition running: one clean sweep across, then out to the right. */
+:global(html:active-view-transition-type(page-forward, page-back)) .navLine {
+  animation: line-sweep var(--vt-total) var(--vt-ease) both;
+}
+
+@keyframes line-pending {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  50.01% {
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+
+@keyframes line-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  55% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  55.01% {
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+
 .nav {
   display: flex;
   align-items: center;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, MQ } from "@/lib/gsap";
@@ -61,7 +61,9 @@ export default function SmoothScroll() {
   }, []);
 
   // New route: jump to the top (or the hash) and re-measure scroll triggers.
-  useEffect(() => {
+  // Layout effect = runs inside React's commit, before the browser captures the new page
+  // for the view transition, so the incoming snapshot is already at the right scroll position.
+  useLayoutEffect(() => {
     const hash = window.location.hash;
     const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (el) scrollToTarget(el, true);

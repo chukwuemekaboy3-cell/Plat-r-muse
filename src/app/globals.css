@@ -30,6 +30,14 @@
 
   --space-section: clamp(88px, 14vw, 180px);
 
+  /* Page transition timing (total 580ms: 200ms out, 460ms in starting at 120ms) */
+  --vt-out: 200ms;
+  --vt-in: 460ms;
+  --vt-in-delay: 120ms;
+  --vt-total: 580ms;
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+
   color-scheme: dark;
 }
 
@@ -203,6 +211,87 @@ html.has-cursor * {
 /* Intro loader: hide it before paint on repeat visits */
 html.seen-intro [data-intro] {
   display: none;
+}
+
+/* ───────────── Page transitions (View Transitions API via React <ViewTransition>) ─────────────
+   The browser holds a snapshot of the old page until React commits the new one, so there is
+   never a blank or half-rendered frame. Only transform + opacity are animated, on the
+   compositor, so React rendering or GSAP work on the main thread can't make it stutter. */
+
+/* Clicks pass through to the live page while a transition runs. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Everything outside the page content (background, banner, footer, cursor) swaps instantly
+   and stays live. No full-screen crossfade layer = less GPU work on phones. */
+::view-transition-group(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+
+/* Header is the fixed anchor: no motion, no double image. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Forward: old page lifts and fades fast; new page rises into place. */
+::view-transition-old(.page-forward) {
+  animation: var(--vt-out) var(--vt-ease-in) both vt-out-up;
+}
+::view-transition-new(.page-forward) {
+  animation: var(--vt-in) var(--vt-ease) var(--vt-in-delay) both vt-in-up;
+}
+/* Back: same rhythm, reversed direction. */
+::view-transition-old(.page-back) {
+  animation: var(--vt-out) var(--vt-ease-in) both vt-out-down;
+}
+::view-transition-new(.page-back) {
+  animation: var(--vt-in) var(--vt-ease) var(--vt-in-delay) both vt-in-down;
+}
+
+@keyframes vt-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+  }
+}
+@keyframes vt-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+@keyframes vt-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+}
+@keyframes vt-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

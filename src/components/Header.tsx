@@ -6,7 +6,7 @@ import { BOOKING_FORM_URL } from "@/data/site";
 import { useCart } from "@/context/CartContext";
 import { CART_BUMP_EVENT } from "@/lib/flyToCart";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { TransitionLink } from "./PageTransition";
+import { TransitionLink } from "./TransitionLink";
 import styles from "./Header.module.css";
 
 const NAV = [
@@ -46,7 +46,10 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className={styles.header}>
+    // Named so it stays perfectly still while the page content transitions underneath.
+    <header className={styles.header} style={{ viewTransitionName: "site-header" }}>
+      {/* Taupe hairline: sweeps during a page transition, pulses while a page is loading. */}
+      <span className={styles.navLine} aria-hidden="true" />
       <div className={`wrap ${styles.nav}`}>
         <TransitionLink href="/" className={styles.logo} aria-label="Plat’r Muse home">
           <span className={styles.mono}>PM</span>
