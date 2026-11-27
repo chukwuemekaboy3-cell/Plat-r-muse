@@ -7,6 +7,16 @@
   border-block: 1px solid var(--line);
 }
 
+/* Space held while the builder loads (LazyQuoteBuilder): about its drawn height. */
+.reserve {
+  min-height: var(--builder-h, 1900px);
+}
+@media (min-width: 900px) {
+  .reserve {
+    --builder-h: 1050px;
+  }
+}
+
 .grid {
   display: grid;
   gap: 48px;

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { useAfterLoad } from "@/lib/afterLoad";
 import styles from "./Magnetic.module.css";
 
 type Props = {
@@ -14,13 +15,15 @@ type Props = {
 /**
  * Mouse: pulls its child toward the pointer and springs back on leave.
  * Touch: a soft press — the button sinks under your finger and springs back on release.
- * Switches live with the input type. Off with reduced motion.
+ * Switches live with the input type. Off with reduced motion. Set up after the page has loaded.
  */
 export default function Magnetic({ children, strength = 0.35, className }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
+  const ready = useAfterLoad();
 
   useGSAP(
     () => {
+      if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(MQ.fine, () => {
         const el = ref.current!;
@@ -62,7 +65,7 @@ export default function Magnetic({ children, strength = 0.35, className }: Props
       });
       return () => mm.revert();
     },
-    { scope: ref, dependencies: [strength] },
+    { scope: ref, dependencies: [strength, ready] },
   );
 
   return (

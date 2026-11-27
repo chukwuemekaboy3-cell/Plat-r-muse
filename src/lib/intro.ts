@@ -32,7 +32,6 @@ export function whenIntroDone(cb: () => void): () => void {
 
 /**
  * Inline <head> script, runs before first paint:
- * - "motion-ok" on <html> when motion is allowed (lets CSS pre-hide things GSAP will reveal)
  * - "seen-intro" on repeat visits or reduced motion (hides the loader with no flash)
  */
-export const INTRO_HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!r)d.classList.add("motion-ok");if(r||localStorage.getItem("${INTRO_KEY}"))d.classList.add("seen-intro")}catch(e){d.classList.add("seen-intro")}})()`;
+export const INTRO_HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(r||localStorage.getItem("${INTRO_KEY}"))d.classList.add("seen-intro")}catch(e){d.classList.add("seen-intro")}})()`;

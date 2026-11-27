@@ -1,5 +1,5 @@
 // Static home sections (server components). Copy from src/data/content.ts.
-// [data-reveal] / [data-reveal-roll] are animated on scroll by RevealScope (all devices).
+// [data-reveal] / [data-reveal-roll] are revealed on scroll by CSS (globals.css), on all devices.
 import { FAQ, FINAL_CTA, KITCHEN, STATIONS_INTRO } from "@/data/content";
 import { BARS, COMING_SOON } from "@/data/stations";
 import { BOOKING_FORM_URL, INSTAGRAM_URL } from "@/data/site";

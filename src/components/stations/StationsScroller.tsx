@@ -1,18 +1,26 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BARS, TIERS } from "@/data/stations";
 import { STATIONS_INTRO, STATION_BUILDER } from "@/data/content";
 import { BOOKING_FORM_URL } from "@/data/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { Flip } from "gsap/Flip";
+import type { Flip as FlipPlugin } from "gsap/Flip";
+import { afterLoad } from "@/lib/afterLoad";
 import { money } from "@/lib/money";
 import { quoteStore, useQuote } from "@/lib/stationQuote";
 import Carousel, { centreCarouselItem } from "../Carousel";
 import Placeholder from "../Placeholder";
 import { getLenis, scrollToTarget } from "../SmoothScroll";
 
-if (typeof window !== "undefined") gsap.registerPlugin(Flip);
+// Flip is only needed when a bar sheet opens, so it is not part of the page's first download:
+// it loads in the background once the page is idle (or on the first tap, whichever is first).
+let Flip: typeof FlipPlugin | null = null;
+const loadFlip = () =>
+  import("gsap/Flip").then((m) => {
+    gsap.registerPlugin(m.Flip);
+    return (Flip = m.Flip);
+  });
 import styles from "./StationsScroller.module.css";
 
 const N = BARS.length;
@@ -27,7 +35,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export default function StationsScroller() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
+  const flipState = useRef<ReturnType<typeof FlipPlugin.getState> | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
 
   // Arriving with /stations#bar-slug (e.g. from the home page): bring the carousel into view and
@@ -49,17 +57,35 @@ export default function StationsScroller() {
     { scope: root },
   );
 
+  useEffect(() => afterLoad(() => void loadFlip()), []);
+
+  // Never waits for Flip: if it has not arrived yet (a very early tap on a slow phone), the sheet
+  // opens at once with its rise-in only, and the photo morph joins in from the next open.
   const openBar = (i: number, btn: HTMLButtonElement) => {
     opener.current = btn;
+    const reduced = prefersReducedMotion();
+    if (!Flip && !reduced) void loadFlip().catch(() => {});
     const card = root.current?.querySelector(`[data-card-photo="${i}"]`);
-    flipState.current = card && !prefersReducedMotion() ? Flip.getState(card) : null;
+    flipState.current = card && Flip && !reduced ? Flip.getState(card) : null;
     setOpen(i);
   };
 
   const closeBar = () => {
     const sheet = root.current?.querySelector<HTMLElement>("[data-sheet]");
     if (!sheet || prefersReducedMotion()) return setOpen(null);
-    gsap.to(sheet, { opacity: 0, y: 24, duration: 0.28, ease: "power2.in", onComplete: () => setOpen(null) });
+    // Close when the fade ends, or after 400ms regardless (a paused animation frame must never
+    // leave the sheet stuck open).
+    const fallback = window.setTimeout(() => setOpen(null), 400);
+    gsap.to(sheet, {
+      opacity: 0,
+      y: 24,
+      duration: 0.28,
+      ease: "power2.in",
+      onComplete: () => {
+        window.clearTimeout(fallback);
+        setOpen(null);
+      },
+    });
   };
 
   // Open: photo grows from its card into the sheet (Flip), the rest of the sheet rises in.
@@ -75,10 +101,10 @@ export default function StationsScroller() {
     const st = flipState.current;
     flipState.current = null;
     let ctx: gsap.Context | null = null;
-    if (st) {
+    if (!prefersReducedMotion()) {
       ctx = gsap.context(() => {
         gsap.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" });
-        Flip.from(st, { targets: sheet.querySelector("[data-sheet-photo]"), duration: 0.7, ease: "power3.inOut", scale: true });
+        if (st && Flip) Flip.from(st, { targets: sheet.querySelector("[data-sheet-photo]"), duration: 0.7, ease: "power3.inOut", scale: true });
         gsap.fromTo(
           sheet.querySelectorAll("[data-sheet-fade]"),
           { y: 28, opacity: 0 },

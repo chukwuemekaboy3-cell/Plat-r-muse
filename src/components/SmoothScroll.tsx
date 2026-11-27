@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, MQ } from "@/lib/gsap";
+import { afterLoad } from "@/lib/afterLoad";
 
 let lenis: Lenis | null = null;
 
@@ -29,6 +30,7 @@ export function scrollToTarget(target: string | HTMLElement | number, immediate 
  * Lenis smooth scroll driven by GSAP's ticker, kept in sync with ScrollTrigger.
  * Desktop (fine pointer) only, and off with reduced motion. On touch screens Lenis did nothing
  * (native scroll) but still ran a per-frame callback forever, so phones now use plain native scroll.
+ * Starts once the page has loaded (native scrolling until then).
  */
 export default function SmoothScroll() {
   const pathname = usePathname();
@@ -53,10 +55,28 @@ export default function SmoothScroll() {
     };
     const sync = () => (mql.matches ? start() : stop());
 
-    sync();
-    mql.addEventListener("change", sync);
+    let listening = false;
+    const cancel = afterLoad(() => {
+      sync();
+      mql.addEventListener("change", sync);
+      listening = true;
+    });
+
+    // Sections with `content-visibility: auto` use an estimated size until first drawn, so scroll
+    // positions measured before that can be off. Re-measure (debounced) when one gets drawn.
+    // (The event does not bubble, hence the capture listener.)
+    let timer = 0;
+    const onCv = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
+    document.addEventListener("contentvisibilityautostatechange", onCv, true);
+
     return () => {
-      mql.removeEventListener("change", sync);
+      cancel();
+      window.clearTimeout(timer);
+      document.removeEventListener("contentvisibilityautostatechange", onCv, true);
+      if (listening) mql.removeEventListener("change", sync);
       stop();
     };
   }, []);

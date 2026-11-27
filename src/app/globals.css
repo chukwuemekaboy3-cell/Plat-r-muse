@@ -242,16 +242,40 @@ html.has-cursor * {
   cursor: none !important;
 }
 
-/* Scroll reveals (RevealScope): pre-hidden only while JS hasn't taken over yet.
-   If JS never runs, the 3s fallback shows everything. */
-html.motion-ok [data-reveal-scope][data-pending] [data-reveal],
-html.motion-ok [data-reveal-scope][data-pending] [data-reveal-roll] {
-  opacity: 0;
-  animation: reveal-fallback 0.4s 3s forwards;
+/* Scroll reveals, pure CSS (no JavaScript, nothing hidden while the page loads):
+   - [data-reveal]       rises and fades in as it enters the viewport
+   - [data-reveal-roll]  inside one: rolls in like a plate being set down
+   Scroll-driven, so they run on the compositor. They use the individual translate / scale / rotate
+   properties, which never fight an element's own hover transform. Browsers without scroll-driven
+   animations, and reduced motion, simply show everything. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    [data-reveal-roll] {
+      animation: reveal-roll linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+  }
 }
-@keyframes reveal-fallback {
-  to {
-    opacity: 1;
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes reveal-roll {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -140deg;
+    translate: -24px 0;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 

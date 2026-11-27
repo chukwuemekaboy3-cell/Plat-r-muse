@@ -4,6 +4,7 @@ import { Fragment, useRef } from "react";
 import { HERO } from "@/data/content";
 import { BOOKING_FORM_URL } from "@/data/site";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { useAfterLoad } from "@/lib/afterLoad";
 import Magnetic from "../Magnetic";
 import { TransitionLink } from "../TransitionLink";
 import styles from "./Hero.module.css";
@@ -129,10 +130,13 @@ const CHAR_STEP = 0.35; // --d units between letters
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const ready = useAfterLoad();
 
-  // JavaScript only adds the interactive nudge, once the CSS entrance has finished.
+  // JavaScript only adds the interactive nudge, once the page has loaded and the CSS entrance
+  // has finished.
   useGSAP(
     () => {
+      if (!ready) return;
       const el = root.current!;
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
@@ -161,7 +165,7 @@ export default function Hero() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   const d = (n: number) => ({ "--d": n }) as React.CSSProperties;

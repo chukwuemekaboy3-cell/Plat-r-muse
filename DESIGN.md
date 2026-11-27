@@ -69,7 +69,7 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   (Home/End), or the previous/next buttons. Items scale and fade toward the centre with a CSS
   scroll-driven animation (off with reduced motion).
 - **Shared:** cart tray in the header (items arc in and stack), magnetic buttons (press-spring on
-  touch), scroll reveals (`data-reveal`, `data-reveal-roll`) on every device.
+  touch), CSS scroll reveals (`data-reveal`, `data-reveal-roll`) on every device.
 - **Cursor** (desktop with a fine pointer only): a small dot and a terracotta ring. **It never
   shows words** (no “View”, “Drag”, “Add” and so on) and has only one state: over links, buttons,
   cards and fields the ring grows to 1.3×. Nothing may rely on the cursor to explain what
@@ -90,7 +90,13 @@ Measured baseline and fixes: commit `4d19f1c` (tags `perf-before` → `perf-afte
 - Set up **below-the-fold animation lazily** (`useNearViewport`), and never pin a section (pins trap
   the scroll; see Carousels).
 - Below-the-fold sections use `content-visibility: auto` + `contain-intrinsic-size`;
-  `RevealScope` refreshes ScrollTrigger when one is first drawn.
+  `SmoothScroll` refreshes ScrollTrigger when one is first drawn.
+- **Scroll reveals are CSS** (scroll-driven `animation-timeline: view()`, in `globals.css`), never
+  JavaScript: nothing is hidden while the page loads. Browsers without support show everything.
+- **Start-up waits for the page:** magnetic buttons, the cursor, Lenis and the hero letter nudge
+  start after load + idle (`afterLoad` / `useAfterLoad` in `src/lib/afterLoad.ts`). Code that is
+  only needed later loads later: the station builder mounts near the viewport
+  (`LazyQuoteBuilder`), and Flip loads for the bar sheet in the background.
 - No backdrop blur on touch screens; no large blurred shadows on big shapes; no always-on
   animated layers behind content on phones (they force huge overlap layers).
 - Lenis smooth scroll on fine-pointer desktops only; phones use native scroll.

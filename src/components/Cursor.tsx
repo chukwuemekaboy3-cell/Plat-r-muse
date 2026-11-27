@@ -3,17 +3,20 @@
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useAfterLoad } from "@/lib/afterLoad";
 import styles from "./Cursor.module.css";
 
 /**
  * Desktop-only custom cursor: a small dot plus a trailing ring. No words, ever.
  * Over anything you can click (links, buttons, cards, fields) the ring grows slightly; that is
  * the only state. What a thing does is always said by the thing itself, never by the cursor.
- * Off on touch devices (fine pointers only).
+ * Off on touch devices (fine pointers only). Starts once the page has loaded (until then the
+ * normal cursor shows).
  */
 export default function Cursor() {
   const enabled = useMediaQuery(MQ.fine);
-  return enabled ? <CursorInner /> : null;
+  const ready = useAfterLoad();
+  return enabled && ready ? <CursorInner /> : null;
 }
 
 const INTERACTIVE = "a, button, select, input, textarea, summary, label, [role='button'], [role='tab']";

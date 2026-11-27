@@ -6,7 +6,7 @@ import PageShell from "@/components/PageShell";
 import Magnetic from "@/components/Magnetic";
 import { TransitionLink } from "@/components/TransitionLink";
 import StationsScroller from "@/components/stations/StationsScroller";
-import QuoteBuilder from "@/components/stations/QuoteBuilder";
+import LazyQuoteBuilder from "@/components/stations/LazyQuoteBuilder";
 import styles from "./stations.module.css";
 
 export const metadata: Metadata = { title: "Stations" };
@@ -36,7 +36,7 @@ export default function StationsPage() {
         </p>
       </section>
 
-      <QuoteBuilder />
+      <LazyQuoteBuilder />
 
       <section className={`wrap ${styles.book}`}>
         <p className="lead" data-reveal>
