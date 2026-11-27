@@ -87,8 +87,8 @@
 }
 
 .mono {
-  width: 38px;
-  height: 38px;
+  width: 34px; /* 38px from 768px: the phone header is 56px tall */
+  height: 34px;
   border-radius: 50%;
   border: 1px solid var(--accent);
   display: grid;
@@ -185,5 +185,12 @@
   .menuBtn,
   .mobile {
     display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .mono {
+    width: 38px;
+    height: 38px;
   }
 }

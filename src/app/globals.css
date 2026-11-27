@@ -48,9 +48,19 @@
   --font-serif: "PM Naira Serif", var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: "PM Naira Sans", var(--font-jost), Jost, system-ui, sans-serif;
 
+  /* Spacing scale: use these steps for new layout work (no one-off gaps). */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
   --gutter: 16px;
   --max: 1240px;
-  --header-h: 64px;
+  --header-h: 56px; /* phones; 72px from 768px */
   --radius: 18px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 

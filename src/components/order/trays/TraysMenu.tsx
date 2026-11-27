@@ -1,18 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { BOWL_SIZES, MENU, bowlScale, type MenuCategory } from "@/data/menu";
+import { useEffect, useRef, useState } from "react";
+import { BOWL_SIZES, MENU, bowlScale } from "@/data/menu";
 import { TRAYS_BUILDER as T } from "@/data/content";
-import type { CartItem } from "@/context/cartStore";
-import { useCart } from "@/context/CartContext";
-import { flyToCart } from "@/lib/flyToCart";
-import { money } from "@/lib/money";
-import { TransitionLink } from "../../TransitionLink";
+import MenuRow from "../MenuRow";
 import Ticker from "../Ticker";
 import Bowl, { BowlOutline } from "./Bowl";
 import styles from "./Trays.module.css";
 
-// Heap / plate colours by category: illustration only, until her photos arrive.
+// Heap colours by category: illustration only, until her photos arrive.
 const FOOD: Record<string, string> = {
   "rice-pasta-porridge": "#d98b4e",
   "stews-sauces": "#b9502f",
@@ -23,31 +19,42 @@ const FOOD: Record<string, string> = {
 const foodFor = (slug: string) => FOOD[slug] ?? "#d98b4e";
 const litres = (n: number) => `${n}L`;
 
-type AddFn = (from: Element | null, item: CartItem, qty: number) => void;
-
 /**
- * Trays & Bowls menu. Pick a category, then a bowl size: the bowl visibly grows or shrinks (drawn
- * to scale by volume, with faint guides for the other sizes), its heap drops in fresh, and every
- * price ticks to the new size. Each row has its own quantity and adds to the cart with a flight
- * to the header tray. All motion is CSS transform/opacity (no per-frame JavaScript); reduced
- * motion shows each change at once.
+ * Trays & Bowls menu. Pick a category, then a bowl size: the bowl grows or shrinks (drawn to
+ * scale by volume, over faint guides for the other sizes), its heap drops in fresh, and every
+ * price ticks to the new size. Rows are calm (name, "5L bowl · ₦85,000", one quiet "+"); a row
+ * shows its stepper once it's in the cart (MenuRow).
+ *
+ * Phones: the big bowl scrolls with the page and only a slim size bar sticks under the header;
+ * once it's stuck, a mini bowl fades into it (an IntersectionObserver, no scroll handler).
+ * ≥960px: bowl and sizes sit in a sticky column beside the menu.
  */
 export default function TraysMenu() {
   const [catIndex, setCatIndex] = useState(0);
   const [sizeIndex, setSizeIndex] = useState(0);
   const [switched, setSwitched] = useState(false);
   const [status, setStatus] = useState("");
-  const { add } = useCart();
+  const [stuck, setStuck] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
 
   const cat = MENU[catIndex];
   const size = BOWL_SIZES[sizeIndex];
   const isBowl = cat.unit === "bowl";
   const food = foodFor(cat.slug);
 
-  const addLine: AddFn = (from, item, qty) => {
-    setStatus(T.added(qty, item.name, item.detail));
-    flyToCart(from, item.key, () => add(item, qty));
-  };
+  // The size bar counts as stuck once the big bowl has scrolled up under the header.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    // Header height + its 1px hairline + 1px slack, so "stuck" flips exactly when the bar pins.
+    const header = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 56) + 2;
+    const io = new IntersectionObserver(
+      ([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < header),
+      { rootMargin: `-${header}px 0px 0px 0px` },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [isBowl]);
 
   return (
     <section
@@ -78,34 +85,32 @@ export default function TraysMenu() {
 
       <div className={styles.panel}>
         {isBowl ? (
-          <div className={styles.sizer}>
-            <div className={styles.stage} aria-hidden="true">
-              {BOWL_SIZES.map((s) => (
-                <span
-                  key={s}
-                  className={styles.guide}
-                  data-on={s === size}
-                  style={{ "--g": bowlScale(s) } as React.CSSProperties}
-                >
-                  <BowlOutline />
+          <>
+            <div ref={stage} className={styles.stageBlock}>
+              <div className={styles.stage} aria-hidden="true">
+                {BOWL_SIZES.map((s) => (
+                  <span key={s} className={styles.guide} data-on={s === size} style={{ "--g": bowlScale(s) } as React.CSSProperties}>
+                    <BowlOutline />
+                  </span>
+                ))}
+                <span className={styles.bowl}>
+                  <Bowl food={food} dropKey={`${cat.slug}-${size}`} />
                 </span>
-              ))}
-              <span className={styles.bowl}>
-                <Bowl food={food} dropKey={`${cat.slug}-${size}`} />
-              </span>
-              <Ticker value={parseFloat(size)} format={litres} className={styles.litres} />
+                <Ticker value={parseFloat(size)} format={litres} className={styles.litres} />
+              </div>
             </div>
 
-            <div className={styles.sizeCtl}>
-              <p id="size-label" className={styles.sizeLabel}>
-                {T.sizeLabel}
-              </p>
-              <div
-                className={styles.seg}
-                role="group"
-                aria-labelledby="size-label"
-                style={{ "--n": sizeIndex } as React.CSSProperties}
-              >
+            <div className={styles.bar} data-stuck={stuck || undefined}>
+              {/* One fixed slot: the label at rest, the mini bowl once stuck (cross-fade, no reflow). */}
+              <span className={styles.slot}>
+                <span id="size-label" className={styles.sizeLabel}>
+                  {T.sizeLabel}
+                </span>
+                <span className={styles.miniBowl} aria-hidden="true">
+                  <Bowl food={food} />
+                </span>
+              </span>
+              <div className={styles.seg} role="group" aria-labelledby="size-label" style={{ "--n": sizeIndex } as React.CSSProperties}>
                 <span className={styles.thumb} aria-hidden="true" />
                 {BOWL_SIZES.map((s, i) => (
                   <button key={s} type="button" aria-pressed={i === sizeIndex} onClick={() => setSizeIndex(i)}>
@@ -114,95 +119,35 @@ export default function TraysMenu() {
                 ))}
               </div>
             </div>
-          </div>
+          </>
         ) : (
           <p className={styles.panelNote}>{cat.note}</p>
         )}
-
-        <p className={styles.status} aria-live="polite">
-          {status && (
-            <>
-              {status}{" "}
-              <TransitionLink href="/cart" className={styles.cartLink}>
-                {T.viewCart}
-              </TransitionLink>
-            </>
-          )}
-        </p>
       </div>
 
       <div className={styles.main}>
         {isBowl && cat.note && <p className={styles.note}>{cat.note}</p>}
         <ul key={cat.slug} className={styles.list} data-switched={switched}>
-          {cat.items.map((_, i) => (
-            <Row key={i} cat={cat} catIndex={catIndex} itemIndex={i} sizeIndex={sizeIndex} food={food} onAdd={addLine} />
-          ))}
+          {cat.items.map((it, i) => {
+            const bowl = cat.unit === "bowl";
+            const price = cat.unit === "bowl" ? cat.items[i].prices[sizeIndex] : cat.items[i].price;
+            const detail = bowl ? T.bowl(size) : T.perPiece;
+            return (
+              <MenuRow
+                key={i}
+                // Same key format as the legacy cart (category-item-size), so saved carts still merge.
+                item={{ key: `m${catIndex}-${i}-${bowl ? sizeIndex : 0}`, name: it.name, detail, price, min: cat.min }}
+                line={bowl ? detail : T.pieceLine(cat.min)}
+                onAdded={setStatus}
+              />
+            );
+          })}
         </ul>
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {status}
+      </p>
     </section>
-  );
-}
-
-type RowProps = {
-  cat: MenuCategory;
-  catIndex: number;
-  itemIndex: number;
-  sizeIndex: number;
-  food: string;
-  onAdd: AddFn;
-};
-
-function Row({ cat, catIndex, itemIndex, sizeIndex, food, onAdd }: RowProps) {
-  const [qty, setQty] = useState(cat.min);
-  const mark = useRef<HTMLSpanElement>(null);
-
-  const isBowl = cat.unit === "bowl";
-  const name = cat.items[itemIndex].name;
-  const unit = cat.unit === "bowl" ? cat.items[itemIndex].prices[sizeIndex] : cat.items[itemIndex].price;
-  const detail = isBowl ? T.bowl(BOWL_SIZES[sizeIndex]) : T.perPiece;
-  // Same key format as the legacy cart (category-item-size), so saved carts still merge.
-  const key = `m${catIndex}-${itemIndex}-${isBowl ? sizeIndex : 0}`;
-  const meta = isBowl ? (qty > 1 ? `${detail} · ${T.each(money(unit))}` : detail) : T.each(money(unit));
-
-  return (
-    <li className={styles.row} style={{ "--i": itemIndex } as React.CSSProperties}>
-      <span ref={mark} className={styles.mark} aria-hidden="true">
-        {isBowl ? (
-          <span className={styles.markBowl}>
-            <Bowl food={food} />
-          </span>
-        ) : (
-          <span className={styles.piece} style={{ background: food }} />
-        )}
-      </span>
-
-      <div className={styles.info}>
-        <h3 className={styles.name}>{name}</h3>
-        <p className={styles.meta}>{meta}</p>
-      </div>
-
-      <div className={styles.buy}>
-        <div className={styles.qty} role="group" aria-label={T.quantityOf(name)}>
-          <button type="button" aria-label={T.fewer} disabled={qty <= cat.min} onClick={() => setQty((q) => Math.max(cat.min, q - 1))}>
-            −
-          </button>
-          <span className={styles.qn} aria-live="polite">
-            {qty}
-          </span>
-          <button type="button" aria-label={T.more} onClick={() => setQty((q) => q + 1)}>
-            +
-          </button>
-        </div>
-        <Ticker value={unit * qty} format={money} className={styles.price} />
-        <button
-          type="button"
-          className={`btn sm ${styles.add}`}
-          aria-label={`${T.add} ${name}`}
-          onClick={() => onAdd(mark.current, { key, name, detail, price: unit, min: cat.min }, qty)}
-        >
-          {T.add}
-        </button>
-      </div>
-    </li>
   );
 }

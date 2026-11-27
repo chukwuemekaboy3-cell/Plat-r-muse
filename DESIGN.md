@@ -43,8 +43,9 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   (300 body, 400–500 UI). Fluid scale: `--fs-h1 clamp(56px,13vw,168px)`, `--fs-h2
   clamp(40px,7vw,88px)`, `--fs-h3 clamp(24px,3vw,32px)`, `--fs-lead`, body 17px. Kickers: 11–12px,
   0.32em tracking, uppercase, `--acc`.
+- **Spacing scale:** `--s-1`…`--s-8` = 4, 8, 12, 16, 24, 32, 48, 64px. New layout work uses these steps.
 - **Space & layout:** `.wrap` = `min(1240px, 100% - 2 × gutter)`; gutter 16px (phone) / 32px
-  (≥768px); `--space-section clamp(88px,14vw,180px)`; header 64/72px; radius 18px (cards),
+  (≥768px); `--space-section clamp(88px,14vw,180px)`; header 56px (phones) / 72px (≥768px); radius 18px (cards),
   999px (pills).
 - **Easing:** `cubic-bezier(0.22, 1, 0.36, 1)` for arrivals; elastic/back only for physical
   settles (jars, tray, buttons).
@@ -75,15 +76,22 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   cards and fields the ring grows to 1.3×. Nothing may rely on the cursor to explain what
   something does; every control says so itself.
 - **Order (food line):** `/order` is an editorial list of the four sections (plates roll in,
-  server-rendered). `/order/trays`: category buttons, then a bowl-size control (sticky bar under
-  the header on phones, sticky column on ≥960px). The bowl is drawn to scale by volume (cube
-  root: 3.5L ≈ 89%, 2.4L ≈ 78% as wide) over dashed guides for the other sizes, its heap drops
-  in fresh, and every price ticks like an odometer (`Ticker`: only changed characters roll, CSS
-  only). Rows add to the cart with the fly-to-tray; cart keys keep the legacy format.
-- **Small bites** (`/order/small-bites`): "Perfect for" chips, then a card per canapé (1, 2,
-  then 3 columns as in the legacy grid): a plate that rolls in, a stepper in **packs of 20**
-  (minimum 1, the price is per pack) with the piece count and a ticking price, "Add" with the
-  fly-to-tray, and "In your cart: N packs" read live from the cart. Legacy cart keys (`b` + index).
+  server-rendered). `/order/trays`: categories (one scrolling line on phones), the bowl drawn to
+  scale by volume (cube root: 3.5L ≈ 89%, 2.4L ≈ 78% as wide) over dashed guides, its heap
+  dropping in fresh, prices ticking like an odometer (`Ticker`). Phones: the big bowl scrolls
+  away and only a **slim 52px size bar** sticks under the header; once stuck, "Bowl size" fades
+  and a mini bowl fades in (IntersectionObserver, transform/opacity, nothing in the bar moves).
+  ≥960px: bowl and sizes in a sticky column.
+- **Menu rows** (`MenuRow`, trays and small bites): name, one short line with the price in
+  body type (15px, tabular), and **one quiet "+"** (hairline circle, terracotta only on hover).
+  Once in the cart, the "+" becomes a − n + stepper that edits the cart line directly ("−" at
+  the minimum removes it); focus moves to it. No stepper before adding; no terracotta buttons
+  in lists. Small bites rows add a 56px plate thumbnail (her photos later), packs of 20.
+- **Small bites** (`/order/small-bites`): "Perfect for" chips, then menu rows (one column, two
+  from 900px) in **packs of 20** (minimum 1; the price is per pack). Legacy keys (`b` + index).
+- **Corporate** (`/order/corporate`): headcount (−/+ and a row of lunch boxes), budget per
+  person, dietary needs, name, company; the button is a live WhatsApp link (legacy greeting +
+  one line per answer). Phones: the form sits on the page; a card from 640px.
 - **Brand lines** (the client may split food and sweet treats): lines are listed in
   `src/data/lines.ts`; a route folder's layout wraps its pages in `<LineScope line="…">`
   (`src/app/order/layout.tsx` = food), and `[data-line="…"]` in `globals.css` is where a line

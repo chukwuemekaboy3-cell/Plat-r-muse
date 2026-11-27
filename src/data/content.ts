@@ -146,8 +146,19 @@ export const TRAYS_BUILDER = {
   each: (price: string) => `${price} each`,
   bowl: (size: string) => `${size} bowl`,
   perPiece: "Per piece",
+  pieceLine: (min: number) => (min > 1 ? `Per piece, minimum ${min}` : "Per piece"), // NEW
   added: (qty: number, name: string, detail: string) => `Added ${qty} × ${name} (${detail}).`, // NEW
   viewCart: "View cart", // NEW
+};
+
+// The menu row shared by trays and small bites. "Add", "Fewer", "More", "Remove" are legacy.
+export const MENU_ROW = {
+  add: TRAYS_BUILDER.add,
+  fewer: TRAYS_BUILDER.fewer,
+  more: TRAYS_BUILDER.more,
+  remove: "Remove",
+  inCartOf: (name: string) => `${name} in your cart`, // NEW (screen readers)
+  added: TRAYS_BUILDER.added,
 };
 
 export const BITES_PAGE = {
@@ -159,17 +170,9 @@ export const BITES_PAGE = {
   customCta: "Customise on WhatsApp",
 };
 
-// Small bites menu. "Add", "Fewer", "More" and "Per 20 pieces" are legacy; NEW lines need approval.
+// Small bites menu (the rows use MENU_ROW below). NEW: needs approval.
 export const BITES_BUILDER = {
   listLabel: "Canapés", // NEW (screen readers)
-  add: TRAYS_BUILDER.add,
-  fewer: TRAYS_BUILDER.fewer,
-  more: TRAYS_BUILDER.more,
-  packsOf: (name: string) => `Packs of ${name}`, // NEW (screen readers)
-  pieces: (n: number) => `${n} pieces`, // NEW
-  inCart: (packs: number) => `In your cart: ${packs} ${packs === 1 ? "pack" : "packs"}`, // NEW
-  added: TRAYS_BUILDER.added,
-  viewCart: TRAYS_BUILDER.viewCart,
 };
 
 export const PACKAGES_PAGE = {

@@ -1,0 +1,126 @@
+/* A calm menu row (trays, small bites): [thumb] name + "short line · price" | one quiet action.
+   Spacing on the scale (--s-*); 44px tap targets; the price in body type, not a big serif.
+   The text keeps the width, so a name never breaks badly when the stepper replaces the "+". */
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--s-4);
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+.row[data-thumb] {
+  grid-template-columns: 56px 1fr auto;
+}
+
+.thumb {
+  position: relative;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--line);
+}
+
+.text {
+  min-width: 0;
+}
+.name {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  margin-top: var(--s-1);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The one quiet action: a hairline circle with a plus. Terracotta only on hover/focus. */
+.add,
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.add svg,
+.stepper svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.add:hover,
+.stepper button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.add:active,
+.stepper button:active {
+  transform: scale(0.92);
+}
+
+/* In the cart: − n +, the count settling in when it changes. */
+.stepper {
+  display: grid;
+  grid-template-columns: 44px 2em 44px;
+  align-items: center;
+  animation: stepper-in 0.3s var(--ease-out) both;
+}
+.stepper button:last-child {
+  border-color: var(--ink);
+}
+.qn {
+  text-align: center;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes stepper-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (min-width: 768px) {
+  .row {
+    column-gap: var(--s-5);
+  }
+  .name {
+    font-size: 24px;
+  }
+}
