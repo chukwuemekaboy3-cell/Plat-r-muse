@@ -189,6 +189,34 @@ export const CORPORATE_PAGE = {
   cta: "Request a quote on WhatsApp",
 };
 
+// NEW COPY: the corporate quote form (the legacy page had only the lead and the button).
+// The greeting and the button ("Request a quote on WhatsApp") are legacy. Confirm the rest.
+export const CORPORATE_FORM = {
+  title: "Your request",
+  headcount: "Headcount",
+  headcountHint: "One lunch box per person.",
+  fewer: "Fewer people",
+  more: "More people",
+  budget: "Budget per person (optional)",
+  budgetHint: "Leave it blank and we’ll suggest options.",
+  dietary: "Dietary needs (optional)",
+  dietaryHint: "For example: 3 vegetarian, 1 no pork, a nut allergy.",
+  name: "Your name (optional)",
+  company: "Company (optional)",
+  errors: {
+    headcount: "Add how many people need lunch.",
+  },
+  note: "WhatsApp opens with your request written out. Press send and we’ll reply with a menu and quote.",
+  // Message lines (after the legacy greeting)
+  msg: {
+    headcount: "Headcount",
+    budget: "Budget per person",
+    dietary: "Dietary needs",
+    name: "Name",
+    company: "Company",
+  },
+};
+
 export const CART_PAGE = {
   back: "← Keep shopping",
   kicker: "Your order",

@@ -21,6 +21,7 @@ import Magnetic from "../Magnetic";
 import { TransitionLink } from "../TransitionLink";
 import Ticker from "../order/Ticker";
 import Packing, { PACKED_AT_MS } from "./Packing";
+import { Field, fieldStyles } from "../form/Field";
 import styles from "./Cart.module.css";
 
 type Sent = { url: string; blocked: boolean };
@@ -253,7 +254,7 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
       {step === 1 && (
         <form noValidate onSubmit={next} className={styles.form}>
           <fieldset className={styles.methods}>
-            <legend className={styles.label}>{C.methodLegend}</legend>
+            <legend className={fieldStyles.label}>{C.methodLegend}</legend>
             {(["delivery", "pickup"] as Method[]).map((m) => (
               <label key={m} className={styles.method}>
                 <input type="radio" name="method" value={m} checked={form.method === m} onChange={() => set("method", m)} />
@@ -381,37 +382,6 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
   );
 }
 
-type FieldProps = { id: string; name: string; "aria-invalid"?: boolean; "aria-describedby"?: string };
-
-/** Label above, field, error under it (named by aria-describedby). */
-function Field({
-  name,
-  label,
-  error,
-  children,
-}: {
-  name: string;
-  label: string;
-  error?: string;
-  children: (p: FieldProps) => React.ReactNode;
-}) {
-  const id = useId();
-  const errId = `${id}-err`;
-  return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      {children({ id, name, "aria-invalid": error ? true : undefined, "aria-describedby": error ? errId : undefined })}
-      {error && (
-        <p id={errId} className={styles.error}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /**
  * "Day": a field-styled button showing the chosen day ("Thu 3 Dec") or "Choose a day". It opens
  * the calendar (loaded on first open); choosing or closing returns focus here.
@@ -445,8 +415,8 @@ function DayField({ value, error, onChange }: { value: string; error?: string; o
     setOpen(true);
   }
   return (
-    <div className={`${styles.field} ${styles.dayField}`}>
-      <label id={labelId} htmlFor={id} className={styles.label}>
+    <div className={`${fieldStyles.field} ${styles.dayField}`}>
+      <label id={labelId} htmlFor={id} className={fieldStyles.label}>
         {C.dayLabel}
       </label>
       <button
@@ -471,7 +441,7 @@ function DayField({ value, error, onChange }: { value: string; error?: string; o
         </svg>
       </button>
       {error && (
-        <p id={errId} className={styles.error}>
+        <p id={errId} className={fieldStyles.error}>
           {error}
         </p>
       )}
@@ -510,7 +480,7 @@ function Actions({ status, onBack, children }: { status: string; onBack?: () => 
 function ReviewRow({ term, onEdit, children }: { term: string; onEdit?: () => void; children: React.ReactNode }) {
   return (
     <div className={styles.reviewRow}>
-      <dt className={styles.label}>
+      <dt className={fieldStyles.label}>
         {term}
         {onEdit && (
           <button type="button" className={styles.edit} aria-label={`${C.edit}: ${term}`} onClick={onEdit}>

@@ -1,0 +1,50 @@
+/* The one form-field look (checkout, corporate quote): label above, 48px field, hint and error
+   under it. Labels 14px, field text 16px (phones never zoom in). */
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.hint {
+  margin-top: -2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.field input,
+.field textarea {
+  min-height: 48px;
+  font-size: 16px;
+  background: var(--bg);
+}
+.field textarea {
+  resize: vertical;
+}
+.field [aria-invalid="true"],
+.field [data-invalid="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Errors read in ink (terracotta is never small text on cream); a terracotta mark flags them. */
+.error {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--ink);
+  font-size: 14px;
+}
+.error::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-1px);
+}
