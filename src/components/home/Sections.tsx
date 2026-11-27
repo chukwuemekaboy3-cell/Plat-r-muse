@@ -24,7 +24,7 @@ export function StationsTeaser() {
         <ul className={styles.bars}>
           {BARS.map((b) => (
             <li key={b.slug} data-reveal>
-              <TransitionLink href={`/stations#${b.slug}`} className={styles.bar} data-cursor="View">
+              <TransitionLink href={`/stations#${b.slug}`} className={styles.bar}>
                 <span
                   className={styles.swatch}
                   style={{ background: `linear-gradient(135deg, ${b.colors[0]}, ${b.colors[1]})` }}

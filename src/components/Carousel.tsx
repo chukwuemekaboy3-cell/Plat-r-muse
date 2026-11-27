@@ -182,7 +182,6 @@ export default function Carousel({ label, children, className, trackClassName }:
         className={`carousel-track ${trackClassName ?? ""}`}
         tabIndex={0}
         aria-label={`${label}: use the left and right arrow keys to move`}
-        data-cursor="Drag"
         data-lenis-prevent-horizontal
         onKeyDown={onKey}
       >

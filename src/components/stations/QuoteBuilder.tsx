@@ -310,8 +310,6 @@ export default function QuoteBuilder() {
                     type="button"
                     className={styles.chip}
                     aria-pressed={on}
-                    data-cursor-swatch={`linear-gradient(135deg, ${b.colors[0]}, ${b.colors[1]})`}
-                    data-cursor-on={on}
                     onClick={() => toggle(b.slug)}
                   >
                     <span className={styles.swatch} style={{ background: `linear-gradient(135deg, ${b.colors[0]}, ${b.colors[1]})` }} />
