@@ -80,6 +80,10 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   root: 3.5L ≈ 89%, 2.4L ≈ 78% as wide) over dashed guides for the other sizes, its heap drops
   in fresh, and every price ticks like an odometer (`Ticker`: only changed characters roll, CSS
   only). Rows add to the cart with the fly-to-tray; cart keys keep the legacy format.
+- **Small bites** (`/order/small-bites`): "Perfect for" chips, then a card per canapé (1, 2,
+  then 3 columns as in the legacy grid): a plate that rolls in, a stepper in **packs of 20**
+  (minimum 1, the price is per pack) with the piece count and a ticking price, "Add" with the
+  fly-to-tray, and "In your cart: N packs" read live from the cart. Legacy cart keys (`b` + index).
 - **Brand lines** (the client may split food and sweet treats): lines are listed in
   `src/data/lines.ts`; a route folder's layout wraps its pages in `<LineScope line="…">`
   (`src/app/order/layout.tsx` = food), and `[data-line="…"]` in `globals.css` is where a line

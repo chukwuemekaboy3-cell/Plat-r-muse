@@ -3,6 +3,9 @@
 export type Bite = { slug: string; name: string; price: number; image?: string };
 
 export const BITES_UNIT = "Per 20 pieces";
+/** Pieces in one pack (the price is per pack). Ordered in whole packs, at least 1 (legacy). */
+export const BITES_PACK = 20;
+export const BITES_MIN_PACKS = 1;
 
 export const BITES: Bite[] = [
   { slug: "mini-meat-pies", name: "Mini Meat Pies", price: 12000 },

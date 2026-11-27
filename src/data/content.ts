@@ -159,6 +159,19 @@ export const BITES_PAGE = {
   customCta: "Customise on WhatsApp",
 };
 
+// Small bites menu. "Add", "Fewer", "More" and "Per 20 pieces" are legacy; NEW lines need approval.
+export const BITES_BUILDER = {
+  listLabel: "Canapés", // NEW (screen readers)
+  add: TRAYS_BUILDER.add,
+  fewer: TRAYS_BUILDER.fewer,
+  more: TRAYS_BUILDER.more,
+  packsOf: (name: string) => `Packs of ${name}`, // NEW (screen readers)
+  pieces: (n: number) => `${n} pieces`, // NEW
+  inCart: (packs: number) => `In your cart: ${packs} ${packs === 1 ? "pack" : "packs"}`, // NEW
+  added: TRAYS_BUILDER.added,
+  viewCart: TRAYS_BUILDER.viewCart,
+};
+
 export const PACKAGES_PAGE = {
   kicker: "Surprise Packages",
   title: "Make someone’s day.",
