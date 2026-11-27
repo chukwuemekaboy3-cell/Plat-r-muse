@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { scrollToTarget } from "./SmoothScroll";
@@ -18,11 +18,37 @@ type Props = Omit<React.ComponentProps<typeof Link>, "href" | "transitionTypes">
 /**
  * next/link tagged with a view-transition type. The browser keeps the old page on screen
  * until React has committed the new one, then animates between them on the compositor.
+ *
+ * Prefetch on intent, not on sight: a link fetches its page when it is hovered, touched or
+ * focused, instead of as soon as it scrolls into view. That keeps a phone's first load free of
+ * background downloads for pages the visitor may never open. (In the App Router,
+ * prefetch={false} also turns off Next's own hover prefetch, so we do it here.)
  */
-export function TransitionLink({ href, back, onNavigate, children, ...rest }: Props) {
+export function TransitionLink({ href, back, onNavigate, onPointerEnter, onTouchStart, onFocus, children, ...rest }: Props) {
+  const router = useRouter();
+  const fetched = useRef(false);
+  const prefetch = () => {
+    if (fetched.current) return;
+    fetched.current = true;
+    const url = new URL(href, window.location.href);
+    if (url.origin === window.location.origin && url.pathname !== window.location.pathname) router.prefetch(url.pathname + url.search);
+  };
   return (
     <Link
       href={href}
+      prefetch={false}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        prefetch();
+      }}
+      onTouchStart={(e) => {
+        onTouchStart?.(e);
+        prefetch();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        prefetch();
+      }}
       transitionTypes={[back ? PAGE_BACK : PAGE_FORWARD]}
       onNavigate={(e) => {
         onNavigate?.(e);

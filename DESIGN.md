@@ -97,12 +97,42 @@ Measured baseline and fixes: commit `4d19f1c` (tags `perf-before` → `perf-afte
   start after load + idle (`afterLoad` / `useAfterLoad` in `src/lib/afterLoad.ts`). Code that is
   only needed later loads later: the station builder mounts near the viewport
   (`LazyQuoteBuilder`), and Flip loads for the bar sheet in the background.
+- **Links prefetch on intent, not on sight:** `TransitionLink` uses `prefetch={false}` and calls
+  `router.prefetch()` on hover, touch or focus. Nothing is downloaded in the background for pages
+  the visitor hasn't reached for. Use `TransitionLink` for every internal link.
+- **The ₦ sign uses the device's own font** (`PM Naira Serif` / `PM Naira Sans` in
+  `globals.css`, `unicode-range: U+20A6`, `local()` sources). Without it, one character pulled in
+  Cormorant's and Jost's extended-Latin files (~51KB). It looks slightly different from the text
+  around it; that was accepted.
 - No backdrop blur on touch screens; no large blurred shadows on big shapes; no always-on
   animated layers behind content on phones (they force huge overlap layers).
 - Lenis smooth scroll on fine-pointer desktops only; phones use native scroll.
 - Register heavy GSAP plugins in the component that uses them; keep fonts to the weights used.
 - Large background images count for LCP: inline small ones, keep big ones off the first screen.
 - Check changes on a 4× CPU slowdown with touch emulation before calling them done.
+
+### Measuring, and the open options
+
+The target is a mobile Lighthouse score of 85. **Measure it with PageSpeed Insights once the site
+is online**, not with Lighthouse on the development laptop: there (Edge on Windows, devtools
+throttling) the same build varies by ~20 points, and a copy of /stations with no JavaScript at all
+scored only 54–90.
+
+Lab history (laptop, mobile, five runs, medians): home 46 → 61, /stations 36 → 49 after the CSS
+reveals and after-load start-up (`perf2-before` → `perf2-after`); prefetch-on-intent and the ₦ font
+change are `perf3-before` → `perf3-after`.
+
+Not done yet, to revisit if PageSpeed Insights is still below 85:
+
+- **A. Preload fewer fonts.** Three font files (~105KB: Cormorant 500 normal and italic, Jost) are
+  preloaded and compete with the stylesheet on a slow connection, which delays the first paint.
+  Preloading only the headline font (or none) speeds that up. *Cost:* on a slow first visit, text
+  may appear in a system font for a moment and then switch.
+- **D. CSS-only motion on phones** (GSAP and Lenis load on desktop only). *Cost on phones:* no
+  press-spring on buttons, the "How it works" line draws in once instead of following the scroll,
+  jars in the builder slide in rather than roll and bounce, and the bar photo no longer grows into
+  its sheet (fade and rise instead). Desktop unchanged. The gain is uncertain: React start-up
+  (hydration), not GSAP, is the largest script cost on /stations.
 
 ## Taste Skill (`.claude/skills/design-taste-frontend`, guidance only)
 

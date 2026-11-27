@@ -1,6 +1,26 @@
 /* Design tokens + base.
    Palette: Alabaster Cream (grounds), Deep Olive (text, header, dark sections), Burnt Terracotta
    (buttons, highlights, cart). Every text/ground pair is WCAG AA checked (ratios in DESIGN.md). */
+
+/* The naira sign (₦, U+20A6) is not in our fonts' basic Latin files: on its own it made the
+   browser download Cormorant's and Jost's extended-Latin files (~51KB) for one character.
+   These faces cover only ₦ and point at fonts already on the device, so no download happens.
+   If a device has none of them, the browser falls through to the web font as before. */
+@font-face {
+  font-family: "PM Naira Serif";
+  src: local("Noto Serif"), local("NotoSerif-Regular"), local("Times New Roman"), local("TimesNewRomanPSMT"),
+    local("Georgia"), local("Droid Serif");
+  font-weight: 100 900;
+  unicode-range: U+20A6;
+}
+@font-face {
+  font-family: "PM Naira Sans";
+  src: local("Roboto"), local("Roboto-Regular"), local("Segoe UI"), local("SegoeUI"), local("Noto Sans"),
+    local("NotoSans-Regular"), local("Helvetica Neue"), local("Arial"), local("ArialMT");
+  font-weight: 100 900;
+  unicode-range: U+20A6;
+}
+
 :root {
   /* Grounds */
   --bg: #f4efe6; /* Alabaster Cream: page ground */
@@ -24,8 +44,9 @@
   --shadow: 38, 46, 28;
   --muted-on-tint: #4a5140; /* labels on the bar/photo tints (5.4:1 or more) */
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-jost), Jost, system-ui, sans-serif;
+  /* "PM Naira …" come first but only cover the ₦ sign (see the @font-face rules below). */
+  --font-serif: "PM Naira Serif", var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: "PM Naira Sans", var(--font-jost), Jost, system-ui, sans-serif;
 
   --gutter: 16px;
   --max: 1240px;
