@@ -14,6 +14,8 @@ type Props = {
   sizes?: string;
   /** Preload the image (Next 16 replacement for `priority`). Use only for the LCP image. */
   preload?: boolean;
+  /** Small round thumbnails: no "Photo · …" caption (it would be clipped). */
+  compact?: boolean;
   className?: string;
 };
 
@@ -29,6 +31,7 @@ export default function Placeholder({
   ratio,
   sizes = "(min-width: 768px) 50vw, 100vw",
   preload,
+  compact,
   className,
 }: Props) {
   const style = {
@@ -41,7 +44,7 @@ export default function Placeholder({
     <div className={`${styles.frame} ${ratio ? "" : styles.fill} ${className ?? ""}`} style={style} data-photo>
       {src ? (
         <Image src={src} alt={alt ?? label} fill sizes={sizes} preload={preload} className={styles.img} />
-      ) : (
+      ) : compact ? null : (
         <span className={styles.label}>Photo · {label}</span>
       )}
     </div>

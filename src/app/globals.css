@@ -170,6 +170,15 @@ svg {
   color: var(--on-olive);
 }
 
+/* Brand lines (src/data/lines.ts, <LineScope>): each line's pages sit inside [data-line="…"].
+   A line with its own look remaps the tokens here, the way .on-olive does, and every component
+   adapts unchanged. The food line uses the base palette as it is.
+   Later, for example: [data-line="sweet"] { --bg: …; --bg-2: …; --accent: …; --accent-ink: …; } */
+[data-line] {
+  background: var(--bg);
+  color: var(--ink);
+}
+
 /* Shared utilities */
 .wrap {
   width: min(var(--max), 100% - var(--gutter) * 2);
