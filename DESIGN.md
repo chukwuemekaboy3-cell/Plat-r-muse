@@ -85,8 +85,20 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   (`src/app/order/layout.tsx` = food), and `[data-line="…"]` in `globals.css` is where a line
   remaps the tokens for its own look, as `.on-olive` does. `OrderIntro`, `SectionList` and
   `CustomCta` (`src/components/order/`) serve any line; the cart and checkout are shared.
-- **Still to build** (chosen ideas): surprise-package gift box, packing the order at checkout
-  (opens WhatsApp on the same tap).
+- **Cart & checkout** (`/cart`, shared by every brand line): lines with quantity (minimums
+  kept: "−" stops at the minimum), remove and a ticking naira total; then 3 steps, no account:
+  delivery or pickup + date and time, contact and address (address only for delivery), review
+  with Edit links. Fields 48px, labels above, errors under each field on Continue, focus to the
+  first error, then to each new step's heading. A draft is kept in `sessionStorage`.
+  **Packing (idea 8):** "Place order" covers the screen for about a second: the lines drop into
+  a box, the flaps fold, the total stamps on (`Packing.tsx`, CSS keyframes), and WhatsApp opens
+  at 950ms, still inside the tap. The cart is cleared only once WhatsApp has opened; if the
+  browser blocks the tab, the cart stays and an "Open WhatsApp" button clears it when tapped.
+  Reduced motion: no packing, WhatsApp opens at once.
+- **Error pages:** `not-found`, `error` (retry) and `global-error` (reload; renders its own
+  document with no header or providers) share `ErrorScreen`: an empty plate, a big serif line,
+  two actions.
+- **Still to build** (chosen ideas): surprise-package gift box.
 
 ## Performance rules (phones first)
 

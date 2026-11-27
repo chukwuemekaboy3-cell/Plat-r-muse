@@ -1,0 +1,148 @@
+/* Packing the order. Cards sit behind the box front, so dropping "into" the box is just a move
+   down behind it. Timings must match PACKED_AT_MS in Packing.tsx. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: var(--gutter);
+  background: var(--bg); /* a clean stage for one second; no blur (phones) */
+  animation: overlay-in 0.18s ease-out both;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.scene {
+  position: relative;
+  width: 260px;
+  height: 340px;
+}
+
+/* The box: back rim (behind the cards), front panel (in front), two flaps on the rim. */
+.box {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  height: 118px;
+  z-index: 2;
+  animation: thud 0.28s ease-out 0.7s both;
+}
+@keyframes thud {
+  40% {
+    transform: translateY(4px) scaleY(0.97);
+  }
+}
+.back {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 106px;
+  height: 14px;
+  z-index: 0;
+  border-radius: 4px 4px 0 0;
+  background: #1f2717; /* the inside of the box, in shadow */
+}
+.front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px 6px 14px 14px;
+  box-shadow: 0 14px 24px rgba(var(--shadow), 0.18);
+}
+.flap {
+  position: absolute;
+  top: -6px;
+  width: 50%;
+  height: 12px;
+  z-index: 3;
+  border-radius: 3px;
+  background: #3c4a31;
+  animation: flap-shut 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) 0.48s both;
+}
+.flapL {
+  left: 0;
+  transform-origin: 0 50%;
+  --open: -118deg;
+}
+.flapR {
+  right: 0;
+  transform-origin: 100% 50%;
+  --open: 118deg;
+}
+@keyframes flap-shut {
+  from {
+    transform: rotate(var(--open));
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+
+/* The total, stamped on the front. */
+.stamp {
+  padding: 4px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  animation: stamp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.7s both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.1);
+  }
+}
+
+/* The order's lines, stacked above the box, dropping in one after another. */
+.cards {
+  position: absolute;
+  top: 0;
+  left: 30px;
+  right: 30px;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  overflow: hidden;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 6px 12px rgba(var(--shadow), 0.1);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: card-drop 0.38s cubic-bezier(0.55, 0, 0.7, 1) both;
+  animation-delay: calc(40ms + var(--i) * 60ms);
+}
+@keyframes card-drop {
+  to {
+    transform: translateY(var(--fall)) scale(0.9);
+  }
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 15px;
+}

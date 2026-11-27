@@ -74,7 +74,9 @@ dessert carts, small chops, cups and toppings). Playful, never childish.
 - Her photographs (`public/images/`).
 - “Ata Dindin Stew” and “Ata Din-Din Stew” are both listed at different prices.
 - Tally field IDs (to prefill the booking form from the builder).
-- Approval of the new builder wording in `STATION_BUILDER`.
+- Approval of the new builder wording in `STATION_BUILDER`, the trays labels in `TRAYS_BUILDER`,
+  the checkout in `CHECKOUT` and the error pages in `ERROR_PAGES`.
+- Pickup: where and when customers collect (the checkout says it's confirmed on WhatsApp).
 
 ## Accessibility & inclusion
 

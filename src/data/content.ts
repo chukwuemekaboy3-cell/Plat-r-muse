@@ -190,6 +190,72 @@ export const CART_PAGE = {
   datePlaceholder: "e.g. Saturday 13 Dec, 2pm",
 };
 
+// NEW COPY (not in the legacy site): the 3-step checkout, packing and the after-send screen.
+// Legacy wording is reused where it exists (CART_PAGE). Confirm these with the client.
+export const CHECKOUT = {
+  remove: "Remove", // legacy
+  fewer: "Fewer",
+  more: "More",
+  quantityOf: (name: string) => `Quantity of ${name}`,
+  minimum: (n: number) => `Minimum ${n}`,
+  stepsLabel: "Checkout steps",
+  steps: ["Delivery", "Your details", "Review"],
+  stepOf: (n: number, of: number) => `Step ${n} of ${of}`,
+  // Step 1
+  methodLegend: "Delivery or pickup",
+  delivery: "Delivery",
+  deliveryHint: "We bring it to your address.",
+  pickup: "Pickup",
+  pickupHint: "We’ll confirm where and when on WhatsApp.",
+  dateLabel: "Date",
+  timeLabel: "Time",
+  // Step 2
+  nameLabel: "Full name", // legacy
+  phoneLabel: "Phone / WhatsApp", // legacy
+  addressLabel: "Delivery address", // legacy
+  notesLabel: "Notes (optional)", // legacy
+  // Errors (shown under each field when you press Continue)
+  errors: {
+    date: "Choose the date you need it.",
+    datePast: "Choose today or a later date.",
+    time: "Choose a time.",
+    name: "Add your name.",
+    phone: "Add a phone or WhatsApp number we can reach.",
+    address: "Add the address we should deliver to.",
+  },
+  errorCount: (n: number) => (n === 1 ? "One field needs a change." : `${n} fields need a change.`),
+  next1: "Continue to your details",
+  next2: "Review your order",
+  back: "Back",
+  edit: "Edit",
+  // Step 3
+  reviewItems: "Items",
+  // Packing + after
+  packing: "Packing your order…",
+  sentTitle: "Your order is ready in WhatsApp.",
+  sentText: "Press send in WhatsApp to place it. We’ll confirm your total, delivery fee and payment details there.",
+  openAgain: "Open WhatsApp again",
+  blockedTitle: "WhatsApp didn’t open.",
+  blockedText: "Your browser stopped the new tab. Tap the button to open your order in WhatsApp.",
+  openWhatsApp: "Open WhatsApp",
+  // Order message lines (the rest of the message is the legacy format)
+  msgMethod: "Delivery or pickup",
+};
+
+// NEW COPY: the 404 and error pages.
+export const ERROR_PAGES = {
+  notFoundKicker: "Page not found",
+  notFoundTitle: "This page isn’t on the menu.",
+  notFoundLead: "The link may be old or mistyped. Everything we serve is a tap away.",
+  home: "Go home",
+  order: "Order food",
+  errorKicker: "Something went wrong",
+  errorTitle: "This page couldn’t load.",
+  errorLead: "Try again, or reload the page. Your cart is saved.",
+  retry: "Try again",
+  reload: "Reload the page",
+};
+
 export const FOOTER = {
   copy: "© 2026 Plat’r Muse Gourmet Hub · Lagos, Nigeria",
 };

@@ -1,0 +1,36 @@
+.screen {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-height: 70svh;
+  align-content: center;
+  padding-block: clamp(48px, 10vh, 120px);
+  text-align: center;
+}
+
+.title {
+  max-width: 14ch;
+  font-size: var(--fs-h2);
+}
+
+.screen :global(.lead) {
+  max-width: 30em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 639px) {
+  .actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .actions > * {
+    width: 100%;
+  }
+}

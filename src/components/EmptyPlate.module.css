@@ -1,0 +1,54 @@
+.plate {
+  width: min(240px, 70%);
+  height: auto;
+  overflow: visible;
+}
+
+.rim {
+  fill: var(--field);
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
+}
+.well {
+  fill: var(--bg-2);
+  stroke: var(--ink);
+  stroke-opacity: 0.18;
+  stroke-width: 1;
+}
+.fork path,
+.knife path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Set down once: the plate settles, the cutlery slides in beside it. */
+.dish {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: plate-set 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.fork {
+  animation: cutlery-in 0.6s var(--ease-out) 0.15s both;
+  --from: -14px;
+}
+.knife {
+  animation: cutlery-in 0.6s var(--ease-out) 0.15s both;
+  --from: 14px;
+}
+@keyframes plate-set {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+}
+@keyframes cutlery-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
