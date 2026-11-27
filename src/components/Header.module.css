@@ -3,9 +3,9 @@
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top, 0px);
-  background: rgba(51, 64, 42, 0.92); /* Deep Olive (on-olive scope) */
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* Solid Deep Olive on every device: nothing shows through while the page scrolls under it
+     (and no backdrop blur to repaint on every scroll frame). */
+  background: var(--olive);
   border-bottom: 1px solid var(--line);
 }
 
@@ -185,16 +185,5 @@
   .menuBtn,
   .mobile {
     display: none;
-  }
-}
-
-/* Touch screens: no backdrop blur. Re-blurring the page behind a sticky header on every scroll
-   frame is one of the most expensive effects on mid-range Android; a near-solid fill looks the
-   same at a glance and costs nothing. */
-@media (hover: none) {
-  .header {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--olive);
   }
 }

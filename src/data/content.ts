@@ -207,8 +207,14 @@ export const CHECKOUT = {
   deliveryHint: "We bring it to your address.",
   pickup: "Pickup",
   pickupHint: "We’ll confirm where and when on WhatsApp.",
-  dateLabel: "Date",
-  timeLabel: "Time",
+  // When (headings and labels follow the choice above; the same words go in the review and message)
+  whenTitle: { delivery: "When should we deliver?", pickup: "When will you pick up?" },
+  whenHint: (days: number) =>
+    `We need at least ${days === 1 ? "a day’s" : `${days} days’`} notice. We’ll confirm on WhatsApp.`,
+  dayLabel: "Day",
+  timeLabel: { delivery: "Arrival time", pickup: "Pickup time" },
+  moreDays: "More days",
+  fewerDays: "Fewer days",
   // Step 2
   nameLabel: "Full name", // legacy
   phoneLabel: "Phone / WhatsApp", // legacy
@@ -216,8 +222,7 @@ export const CHECKOUT = {
   notesLabel: "Notes (optional)", // legacy
   // Errors (shown under each field when you press Continue)
   errors: {
-    date: "Choose the date you need it.",
-    datePast: "Choose today or a later date.",
+    date: "Choose a day.",
     time: "Choose a time.",
     name: "Add your name.",
     phone: "Add a phone or WhatsApp number we can reach.",

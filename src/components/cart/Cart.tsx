@@ -6,7 +6,8 @@ import type { CartLine } from "@/context/cartStore";
 import { useCart } from "@/context/CartContext";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { money } from "@/lib/money";
-import { formatWhen, orderLink, type Customer, type Method } from "@/lib/order";
+import { orderLink, whenLines, type Customer, type Method } from "@/lib/order";
+import { DAYS_SHOWN_FIRST, NOTICE_DAYS, TIME_SLOTS, availableDays, dayLabel } from "@/data/schedule";
 import { useHydrated } from "@/lib/useHydrated";
 import EmptyPlate from "../EmptyPlate";
 import Magnetic from "../Magnetic";
@@ -105,26 +106,28 @@ type Errors = Partial<Record<keyof Form, string>>;
 const DRAFT_KEY = "pm-checkout";
 const EMPTY_FORM: Form = { method: "delivery", date: "", time: "", name: "", phone: "", address: "", notes: "" };
 
+const isSlot = (id: string) => TIME_SLOTS.some((s) => s.id === id);
+
+/** Restores what was typed this visit. A saved day that's no longer bookable, or a time from the
+ *  old free time picker, is dropped: nothing is ever pre-chosen for the customer. */
 function loadDraft(): Form {
   try {
     const raw = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
-    if (raw && typeof raw === "object") return { ...EMPTY_FORM, ...raw };
+    if (raw && typeof raw === "object") {
+      const f: Form = { ...EMPTY_FORM, ...raw };
+      if (!availableDays().includes(f.date)) f.date = "";
+      if (!isSlot(f.time)) f.time = "";
+      return f;
+    }
   } catch {}
   return EMPTY_FORM;
-}
-
-function today(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function validate(step: number, f: Form): Errors {
   const e: Errors = {};
   if (step === 1) {
-    if (!f.date) e.date = C.errors.date;
-    else if (f.date < today()) e.date = C.errors.datePast;
-    if (!f.time) e.time = C.errors.time;
+    if (!availableDays().includes(f.date)) e.date = C.errors.date;
+    if (!isSlot(f.time)) e.time = C.errors.time;
   }
   if (step === 2) {
     if (!f.name.trim()) e.name = C.errors.name;
@@ -145,6 +148,8 @@ function openWhatsApp(url: string): boolean {
 function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; onSent: (s: Sent) => void }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<Form>(loadDraft); // mounted only after hydration (see Cart)
+  const [days] = useState(() => availableDays());
+  const [allDays, setAllDays] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState("");
   const [packing, setPacking] = useState<{ lines: { key: string; label: string }[]; total: string } | null>(null);
@@ -246,14 +251,36 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
               </label>
             ))}
           </fieldset>
-          <div className={styles.pair}>
-            <Field name="date" label={C.dateLabel} error={errors.date}>
-              {(p) => <input {...p} type="date" min={today()} value={form.date} onChange={(e) => set("date", e.target.value)} />}
-            </Field>
-            <Field name="time" label={C.timeLabel} error={errors.time}>
-              {(p) => <input {...p} type="time" value={form.time} onChange={(e) => set("time", e.target.value)} />}
-            </Field>
+          <div className={styles.when}>
+            <h3 className={styles.whenTitle}>{C.whenTitle[form.method]}</h3>
+            <p className={styles.whenHint}>{C.whenHint(NOTICE_DAYS)}</p>
           </div>
+          <ChoiceGroup
+            name="date"
+            legend={C.dayLabel}
+            error={errors.date}
+            value={form.date}
+            onChange={(v) => set("date", v)}
+            options={(allDays || days.indexOf(form.date) >= DAYS_SHOWN_FIRST ? days : days.slice(0, DAYS_SHOWN_FIRST)).map((d) => ({
+              value: d,
+              label: dayLabel(d),
+            }))}
+            className={styles.dayChips}
+          />
+          {days.length > DAYS_SHOWN_FIRST && (
+            <button type="button" className={styles.moreDays} aria-expanded={allDays} onClick={() => setAllDays((a) => !a)}>
+              {allDays ? C.fewerDays : C.moreDays}
+            </button>
+          )}
+          <ChoiceGroup
+            name="time"
+            legend={C.timeLabel[form.method]}
+            error={errors.time}
+            value={form.time}
+            onChange={(v) => set("time", v)}
+            options={TIME_SLOTS.map((s) => ({ value: s.id, label: s.label }))}
+            className={styles.slotChips}
+          />
           <Actions status={status}>
             <button type="submit" className="btn">
               {C.next1}
@@ -295,8 +322,11 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
           <dl className={styles.review}>
             <ReviewRow term={C.methodLegend} onEdit={() => goTo(1)}>
               {form.method === "pickup" ? C.pickup : C.delivery}
-              <br />
-              {formatWhen(form.date, form.time)}
+              {whenLines(form).map(([k, v]) => (
+                <span key={k} className={styles.whenLine}>
+                  <span className="muted">{k}:</span> {v}
+                </span>
+              ))}
             </ReviewRow>
             <ReviewRow term={C.steps[1]} onEdit={() => goTo(2)}>
               {form.name}
@@ -376,6 +406,49 @@ function Field({
         </p>
       )}
     </div>
+  );
+}
+
+/** A radio group drawn as chips (days, time slots). Error under it, named by aria-describedby. */
+function ChoiceGroup({
+  name,
+  legend,
+  error,
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  name: string;
+  legend: string;
+  error?: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  className?: string;
+}) {
+  const errId = `${useId()}-err`;
+  return (
+    <fieldset
+      className={styles.choices}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errId : undefined}
+    >
+      <legend className={styles.label}>{legend}</legend>
+      <div className={`${styles.chips} ${className ?? ""}`}>
+        {options.map((o) => (
+          <label key={o.value} className={styles.choice}>
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id={errId} className={styles.error}>
+          {error}
+        </p>
+      )}
+    </fieldset>
   );
 }
 

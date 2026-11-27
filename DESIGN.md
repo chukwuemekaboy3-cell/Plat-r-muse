@@ -87,8 +87,11 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   `CustomCta` (`src/components/order/`) serve any line; the cart and checkout are shared.
 - **Cart & checkout** (`/cart`, shared by every brand line): lines with quantity (minimums
   kept: "−" stops at the minimum), remove and a ticking naira total; then 3 steps, no account:
-  delivery or pickup + date and time, contact and address (address only for delivery), review
-  with Edit links. Fields 48px, labels above, errors under each field on Continue, focus to the
+  delivery or pickup + when, contact and address (address only for delivery), review with Edit
+  links. "When" follows the choice ("When should we deliver?" / "When will you pick up?", "Day"
+  + "Arrival time" / "Pickup time"): day chips ("Thu 3 Dec") and time-slot chips, radio groups,
+  nothing pre-chosen. Notice, working days and slots are placeholders in `src/data/schedule.ts`;
+  the review and the WhatsApp message use the same "Day" / "… time" lines (`whenLines`). Fields 48px, labels above, errors under each field on Continue, focus to the
   first error, then to each new step's heading. A draft is kept in `sessionStorage`.
   **Packing (idea 8):** "Place order" covers the screen for about a second: the lines drop into
   a box, the flaps fold, the total stamps on (`Packing.tsx`, CSS keyframes), and WhatsApp opens
@@ -127,6 +130,7 @@ Measured baseline and fixes: commit `4d19f1c` (tags `perf-before` → `perf-afte
   `globals.css`, `unicode-range: U+20A6`, `local()` sources). Without it, one character pulled in
   Cormorant's and Jost's extended-Latin files (~51KB). It looks slightly different from the text
   around it; that was accepted.
+- The header is solid Deep Olive on every device (nothing shows through it, no backdrop blur).
 - No backdrop blur on touch screens; no large blurred shadows on big shapes; no always-on
   animated layers behind content on phones (they force huge overlap layers).
 - Lenis smooth scroll on fine-pointer desktops only; phones use native scroll.

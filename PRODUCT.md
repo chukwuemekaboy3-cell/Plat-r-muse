@@ -77,6 +77,8 @@ dessert carts, small chops, cups and toppings). Playful, never childish.
 - Approval of the new builder wording in `STATION_BUILDER`, the trays labels in `TRAYS_BUILDER`,
   the checkout in `CHECKOUT` and the error pages in `ERROR_PAGES`.
 - Pickup: where and when customers collect (the checkout says it's confirmed on WhatsApp).
+- Ordering schedule, all placeholders in `src/data/schedule.ts`: 2 days' notice, every day of the
+  week, 4 weeks ahead, slots 10am–12pm, 12–2pm, 2–4pm, 4–6pm.
 
 ## Accessibility & inclusion
 

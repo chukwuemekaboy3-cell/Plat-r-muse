@@ -1,15 +1,16 @@
 import { money } from "./money";
 import { waLink } from "@/data/site";
 import { CHECKOUT } from "@/data/content";
+import { dayLabel, slotLabel } from "@/data/schedule";
 import type { CartLine } from "@/context/cartStore";
 
 export type Method = "delivery" | "pickup";
 
 export type Customer = {
   method: Method;
-  /** yyyy-mm-dd (from <input type="date">) */
+  /** Day, yyyy-mm-dd (one of availableDays() in src/data/schedule.ts) */
   date: string;
-  /** hh:mm, 24h (from <input type="time">) */
+  /** Time slot id (TIME_SLOTS in src/data/schedule.ts) */
   time: string;
   name: string;
   phone: string;
@@ -21,19 +22,18 @@ export function cartTotal(lines: CartLine[]): number {
   return lines.reduce((sum, l) => sum + l.price * l.qty, 0);
 }
 
-/** "Sat 13 Dec 2026, 2:00 pm" (Lagos date style). Falls back to the raw text if unparseable. */
-export function formatWhen(date: string, time: string): string {
-  const d = new Date(`${date}T${time || "00:00"}`);
-  if (Number.isNaN(d.getTime())) return [date, time].filter(Boolean).join(" ");
-  const day = new Intl.DateTimeFormat("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(d);
-  if (!time) return day;
-  const at = new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", hour12: true }).format(d);
-  return `${day}, ${at}`;
+/** [label, value] pairs for when: "Day: Thu 3 Dec", "Arrival time: 10am–12pm" (or "Pickup time").
+ *  Shared by the review step and the WhatsApp message, so both say the same thing. */
+export function whenLines(c: Pick<Customer, "method" | "date" | "time">): [string, string][] {
+  return [
+    [CHECKOUT.dayLabel, dayLabel(c.date)],
+    [CHECKOUT.timeLabel[c.method], slotLabel(c.time)],
+  ];
 }
 
 /**
  * The legacy checkout message (#place), plus one line for delivery or pickup. The address line
- * appears for delivery only.
+ * appears for delivery only; "Date & time" became the Day and Arrival/Pickup time lines.
  */
 export function buildOrderMessage(lines: CartLine[], c: Customer): string {
   const method = c.method === "pickup" ? CHECKOUT.pickup : CHECKOUT.delivery;
@@ -44,7 +44,8 @@ export function buildOrderMessage(lines: CartLine[], c: Customer): string {
     `\n\nName: ${c.name}\nPhone: ${c.phone}` +
     `\n${CHECKOUT.msgMethod}: ${method}` +
     (c.method === "delivery" ? `\nDelivery address: ${c.address}` : "") +
-    `\nDate & time: ${formatWhen(c.date, c.time)}\nNotes: ${c.notes}`
+    whenLines(c).map(([k, v]) => `\n${k}: ${v}`).join("") +
+    `\nNotes: ${c.notes}`
   );
 }
 

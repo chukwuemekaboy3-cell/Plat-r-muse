@@ -210,19 +210,117 @@
   transform: translateY(-1px);
 }
 
-.pair {
+/* When: heading + notice hint, then day chips and time-slot chips (radio groups). */
+.when {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 12px;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
-/* Native date/time pickers size themselves differently per browser: pin them to the field height. */
-.pair input {
+.whenTitle {
+  font-size: 24px;
+  line-height: 1.15;
+}
+.whenHint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.choices legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.chips {
+  display: grid;
+  gap: 8px;
+}
+.dayChips {
+  grid-template-columns: repeat(3, 1fr);
+}
+.slotChips {
+  grid-template-columns: repeat(2, 1fr);
+}
+.choice {
+  position: relative;
+  display: grid;
+}
+/* The radio stays in the page (keyboard, screen readers) but is drawn as the chip itself. */
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.choice:hover span {
+  border-color: var(--ink);
+}
+.choice input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.choice input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.choices[aria-invalid="true"] .choice span {
+  border-color: var(--accent);
+}
+
+.moreDays {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: -8px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.whenLine {
   display: block;
-  height: 48px;
-  line-height: normal;
-  -webkit-appearance: none;
-  appearance: none;
+}
+
+@media (min-width: 480px) {
+  .dayChips {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  .slotChips {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
 }
 
 /* Delivery / pickup: two big choices. */
