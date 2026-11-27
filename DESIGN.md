@@ -13,11 +13,32 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
 
 ## Tokens (`src/app/globals.css`)
 
-- **Colour:** `--bg #0b0908`, `--bg-2 #14100e` (alt sections), `--ink #f1e6d6`, `--muted #b9a892`,
-  `--acc #c2a48d` (taupe accent, kickers, lines), `--btn #e9d5be` (pill buttons, emphasis),
-  `--btn-ink #1a1411`, `--line rgba(233,213,190,.16)`, `--field #0f0c0a`, `--banner #2a1f16`.
-  One accent; no violet; no pure black. Bars carry their own two-tone wash (`colors` in
-  `src/data/stations.ts`).
+- **Colour: Alabaster Cream, Deep Olive, Burnt Terracotta** (light scheme, `color-scheme: light`).
+  Contrast ratios are measured (WCAG AA needs 4.5 for body text).
+
+  | Token | Value | Where it's used | Contrast |
+  |---|---|---|---|
+  | `--bg` | `#f4efe6` alabaster cream | page background | n/a |
+  | `--bg-2` | `#ebe4d6` | alternate sections | n/a |
+  | `--field` | `#fbf8f2` | form fields, raised cards | n/a |
+  | `--banner` | `#e4dcca` | sample-price banner | n/a |
+  | `--ink` | `#262e1c` deep olive | headings and body text | 12.3 on `--bg`, 11.1 on `--bg-2` |
+  | `--muted` | `#5a614c` | secondary text, captions | 5.6 on `--bg`, 5.1 on `--bg-2` |
+  | `--muted-on-tint` | `#4a5140` | secondary text on the bar washes | 5.8 on the darkest wash |
+  | `--line` | `rgba(38,46,28,.14)` | hairlines, card and field borders | n/a |
+  | `--olive` | `#33402a` | header, footer, stations teaser, final CTA (the `.on-olive` scope) | n/a |
+  | `--on-olive` / `--on-olive-muted` | `#f4efe6` / `#c8c6b4` | text inside `.on-olive` | 9.6 / 6.4 on olive |
+  | `--accent` | `#a94b2a` burnt terracotta | pill buttons (`.btn`), kickers, focus ring, selection, cursor ring | 4.9 on `--bg` |
+  | `--accent-hover` | `#8f3d21` | button hover | n/a |
+  | `--accent-ink` | `#fbf7f0` | text on terracotta buttons | 5.3 on accent, 6.9 on hover |
+  | `--accent-soft` | `#e3926c` | the accent inside `.on-olive` (buttons, kickers) | 4.5 on olive; olive text on it 5.8 |
+  | `--shadow` | `38, 46, 28` | olive-tinted shadows, as `rgba(var(--shadow), a)` | n/a |
+
+  Rules: terracotta is for buttons, kickers, short labels and focus, **never small body text on
+  cream**. One accent; no pure black and no pure white. Olive sections use the `.on-olive` class,
+  which remaps the tokens (bg, ink, muted, line, accent) so components work unchanged inside it.
+  Bars carry their own light two-tone wash (`colors` in `src/data/stations.ts`); course plates
+  use light tints (`TONES` in `Courses.tsx`).
 - **Type:** Cormorant Garamond 500/600 (+500 italic for emphasis) for headings; Jost for body
   (300 body, 400–500 UI). Fluid scale: `--fs-h1 clamp(56px,13vw,168px)`, `--fs-h2
   clamp(40px,7vw,88px)`, `--fs-h3 clamp(24px,3vw,32px)`, `--fs-lead`, body 17px. Kickers: 11–12px,
@@ -35,14 +56,24 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
 - **Hero:** headline split on the server, CSS rise-in at first paint; “remembered.” leans away from
   the mouse, follows tilt on phones, or runs a CSS wave.
 - **Page transitions:** React `<ViewTransition>` + `<Link transitionTypes>` (`PageShell`,
-  `TransitionLink`), 580ms, header anchored, taupe hairline.
-- **Home:** courses served onto a platter (pinned), stations list, occasions marquee, “How it works”
-  line, FAQ.
-- **Stations:** pinned horizontal rail on desktop / washed stack on phones; Flip bar sheet; dessert
-  cart builder with exact guest count.
+  `TransitionLink`), 580ms, header anchored.
+- **Home:** “Five ways to feast” carousel (each course on its own plate), stations list, occasions
+  marquee, “How it works” line, FAQ.
+- **Stations:** station bars carousel (each bar in its own wash; photo | text on ≥768px); Flip bar
+  sheet; dessert cart builder with exact guest count. `/stations#bar` centres that bar.
+- **Carousels** (`src/components/Carousel.tsx`, CSS in `globals.css`): **no pinning and no scroll
+  trapping, on any screen.** Phone swipe is native scrolling with `scroll-snap` (one item per
+  stop); mouse drag has a momentum throw; trackpad sideways scrolling follows the gesture. All
+  settle on an item, and a deliberate move always goes at least one item. Vertical scrolling over
+  a carousel always moves the page, never the carousel. Keyboard: focus the track and use ←/→
+  (Home/End), or the previous/next buttons. Items scale and fade toward the centre with a CSS
+  scroll-driven animation (off with reduced motion).
 - **Shared:** cart tray in the header (items arc in and stack), magnetic buttons (press-spring on
-  touch), quiet desktop cursor (colour ring + tick in the builder, “View/Serve” labels), scroll
-  reveals (`data-reveal`, `data-reveal-roll`) on every device.
+  touch), scroll reveals (`data-reveal`, `data-reveal-roll`) on every device.
+- **Cursor** (desktop with a fine pointer only): a small dot and a terracotta ring. **It never
+  shows words** (no “View”, “Drag”, “Add” and so on) and has only one state: over links, buttons,
+  cards and fields the ring grows to 1.3×. Nothing may rely on the cursor to explain what
+  something does; every control says so itself.
 - **Still to build** (chosen ideas): bowl sizes you can see (trays), surprise-package gift box,
   packing the order at checkout (opens WhatsApp on the same tap).
 
@@ -56,8 +87,8 @@ Measured baseline and fixes: commit `4d19f1c` (tags `perf-before` → `perf-afte
   pause anything off screen.
 - The **first screen must not depend on JavaScript**: entrances that affect the LCP element are
   CSS that start at first paint; never hide the headline until hydration.
-- Set up **below-the-fold animation lazily** (`useNearViewport`), except pins that change scroll
-  length (they set up immediately to avoid jumps).
+- Set up **below-the-fold animation lazily** (`useNearViewport`), and never pin a section (pins trap
+  the scroll; see Carousels).
 - Below-the-fold sections use `content-visibility: auto` + `contain-intrinsic-size`;
   `RevealScope` refreshes ScrollTrigger when one is first drawn.
 - No backdrop blur on touch screens; no large blurred shadows on big shapes; no always-on
@@ -78,8 +109,8 @@ mobile collapse, copy hygiene for **new** wording (no filler words, buttons as v
 
 **Our brief overrides it where they conflict:**
 
-1. **Scroll animations and fade-ins are wanted:** scroll reveals, the pinned courses and station
-   rail, the marquee, the drawing line. Taste Skill’s bans on scroll-linked motion and fade-ins
+1. **Scroll animations and fade-ins are wanted:** scroll reveals, the carousels’ centre
+   focus, the marquee, the drawing line. Taste Skill’s bans on scroll-linked motion and fade-ins
    don’t apply.
 2. **The real WhatsApp number stays** (`0814 603 7632` / `+234 814 603 7632`), and Instagram
    `@platrmuse`. Its rules on phone formats and `.example` contacts don’t apply.

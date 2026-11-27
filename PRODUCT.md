@@ -49,8 +49,9 @@ dessert carts, small chops, cups and toppings). Playful, never childish.
 - **Name:** Plat’r Muse Gourmet Hub (curly apostrophe in “Plat’r”). Monogram: PM.
 - **Contacts:** WhatsApp **+234 814 603 7632** (display `0814 603 7632`), Instagram
   **@platrmuse**. These are real and must stay real (never replaced with stand-ins).
-- **Colours:** dark warm background `#0b0908`, cream text `#f1e6d6`, muted taupe accent
-  `#c2a48d`, light pill buttons `#e9d5be` (full token set in `DESIGN.md`).
+- **Colours:** Alabaster Cream background `#f4efe6`, Deep Olive text and sections `#262e1c` /
+  `#33402a`, Burnt Terracotta accent and buttons `#a94b2a` (full token set and contrast ratios in
+  `DESIGN.md`). All text meets WCAG AA.
 - **Fonts:** Cormorant Garamond (headings), Jost (body), via `next/font`.
 - **Photos:** her own real photographs only. Until they arrive, styled placeholder blocks
   (`Placeholder`, swap in via `src`). Never stock photos presented as hers.
