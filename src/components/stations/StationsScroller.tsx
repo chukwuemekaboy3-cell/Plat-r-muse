@@ -4,87 +4,47 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { BARS, TIERS } from "@/data/stations";
 import { STATIONS_INTRO, STATION_BUILDER } from "@/data/content";
 import { BOOKING_FORM_URL } from "@/data/site";
-import { gsap, useGSAP, MQ, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { Flip } from "gsap/Flip";
-
-if (typeof window !== "undefined") gsap.registerPlugin(Flip);
 import { money } from "@/lib/money";
 import { quoteStore, useQuote } from "@/lib/stationQuote";
+import Carousel, { centreCarouselItem } from "../Carousel";
 import Placeholder from "../Placeholder";
 import { getLenis, scrollToTarget } from "../SmoothScroll";
-import { TransitionLink } from "../TransitionLink";
+
+if (typeof window !== "undefined") gsap.registerPlugin(Flip);
 import styles from "./StationsScroller.module.css";
 
 const N = BARS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * The seven bars.
- * Desktop (motion): a short pinned horizontal pan, one full-height panel per bar; the background
- * crossfades between each bar's colour wash (opacity layers). No snapping.
- * Phones: a sideways swipe row (native scroll-snap), never pinned. Reduced motion on desktop:
- * a vertical stack. A "Skip" link jumps past the section.
- * Opening a bar grows its photo into a full-page menu view with GSAP Flip.
+ * The seven bars as a horizontal carousel (never pinned): swipe, drag or trackpad sideways, with
+ * a snap to each bar; vertical scrolling always passes by. Each card keeps its own colour wash
+ * and scales up as it reaches the centre. Opening a bar grows its photo into a full-page menu
+ * view with GSAP Flip.
  */
 export default function StationsScroller() {
   const root = useRef<HTMLElement>(null);
-  const rail = useRef<ScrollTrigger | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
 
+  // Arriving with /stations#bar-slug (e.g. from the home page): bring the carousel into view and
+  // centre that bar.
   useGSAP(
     () => {
       const el = root.current!;
-      const q = gsap.utils.selector(el);
-      const mm = gsap.matchMedia();
-
-      mm.add(MQ.desktop, () => {
-        el.dataset.mode = "rail";
-        const track = q<HTMLElement>("[data-track]")[0];
-        const washes = q<HTMLElement>("[data-wash]");
-        gsap.set(washes.slice(1), { opacity: 0 });
-        const dist = () => track.scrollWidth - window.innerWidth;
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: q("[data-pin]")[0],
-            pin: true,
-            start: "top top",
-            // Was the full track width (~6 screens of scrolling) with a snap on every bar. Now a
-            // short, unsnapped pin (~1 screen): a flick or two moves through all seven bars,
-            // and scrolling back up never catches.
-            end: () => `+=${window.innerHeight}`,
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-          },
-        });
-        tl.to(track, { x: () => -dist(), ease: "none", duration: N - 1 }, 0);
-        for (let i = 1; i < N; i++) tl.to(washes[i], { opacity: 1, ease: "none", duration: 0.6 }, i - 0.8);
-        rail.current = tl.scrollTrigger ?? null;
-
-        return () => {
-          rail.current = null;
-          delete el.dataset.mode;
-        };
-      });
-
-      // Arriving with /stations#bar-slug (e.g. from the home page): land on that bar.
       const goToHash = () => {
         const i = BARS.findIndex((b) => `#${b.slug}` === decodeURIComponent(window.location.hash));
         if (i < 0) return;
-        const st = rail.current;
-        const panel = q<HTMLElement>("[data-panel]")[i];
-        if (st) scrollToTarget(st.start + ((st.end - st.start) * i) / (N - 1), true);
-        // Phone swipe row: bring the row into view and slide it to that bar.
-        else panel.scrollIntoView({ block: "start", inline: "start" });
+        const panel = el.querySelectorAll<HTMLElement>("[data-panel]")[i];
+        scrollToTarget(el, true);
+        centreCarouselItem(panel, true);
       };
-      // Two frames: after SmoothScroll's route reset and ScrollTrigger.refresh.
+      // Two frames: after SmoothScroll's route reset.
       let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(goToHash)));
-      return () => {
-        cancelAnimationFrame(raf);
-        mm.revert();
-      };
+      return () => cancelAnimationFrame(raf);
     },
     { scope: root },
   );
@@ -158,29 +118,17 @@ export default function StationsScroller() {
 
   return (
     <section ref={root} className={styles.scroller} aria-label="Station bars">
-      <div className={styles.pin} data-pin>
-        <div className={styles.washes} aria-hidden="true">
-          {BARS.map((b) => (
-            <span key={b.slug} data-wash className={styles.wash} style={{ "--c1": b.colors[0], "--c2": b.colors[1] } as React.CSSProperties} />
-          ))}
-        </div>
-
-        <TransitionLink href="#coming-soon" className={`skip-link ${styles.skip}`} aria-label="Skip to the next section">
-          Skip
-        </TransitionLink>
-
-        <div className={styles.track} data-track>
+      <Carousel label="Station bars" trackClassName={styles.track}>
           {BARS.map((b, i) => (
-            <article
+            <li
               key={b.slug}
               id={b.slug}
-              className={styles.panel}
+              className={`carousel-item ${styles.panel}`}
               data-panel
-              data-reveal
               aria-labelledby={`${b.slug}-name`}
               style={{ "--c1": b.colors[0], "--c2": b.colors[1] } as React.CSSProperties}
             >
-              <div className={styles.photo} data-card-photo={i} data-flip-id={`bar-${b.slug}`} data-cursor="View">
+              <div className={styles.photo} data-card-photo={i} data-flip-id={`bar-${b.slug}`}>
                 <Placeholder label={b.name} colors={b.colors} src={b.image} sizes="(min-width: 768px) 45vw, 92vw" />
                 <button
                   type="button"
@@ -204,10 +152,9 @@ export default function StationsScroller() {
                   {STATIONS_INTRO.seeMenu}
                 </button>
               </div>
-            </article>
+            </li>
           ))}
-        </div>
-      </div>
+      </Carousel>
 
       {open !== null && <BarSheet index={open} onClose={closeBar} onKeyDown={onSheetKey} />}
     </section>
