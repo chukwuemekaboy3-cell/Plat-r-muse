@@ -15,8 +15,11 @@
 
 /* Wide, centred track: the first and last course can also sit in the middle. */
 .track {
-  --card: min(78vw, 340px);
+  --card: min(66vw, 340px); /* narrow enough on phones that the next plate peeks in */
   --carousel-pad: max(var(--gutter), (100% - var(--card)) / 2);
+}
+ul.track {
+  gap: 0; /* the plates carry their own breathing room */
 }
 
 .course {
@@ -26,7 +29,7 @@
   align-content: start;
   justify-items: center;
   text-align: center;
-  padding: 8px 18px 26px;
+  padding: 8px 4px 26px;
 }
 
 /* A cream ceramic plate with the dish photo on it. */
@@ -51,6 +54,15 @@
   border-radius: 50%;
   overflow: hidden;
   box-shadow: 0 6px 12px rgba(var(--shadow), 0.16);
+}
+
+/* The placeholder caption sits centred inside the round dish instead of clipping at its edge. */
+.dish [data-photo] > span {
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  text-align: center;
+  letter-spacing: 0.18em;
 }
 
 .num {
