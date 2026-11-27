@@ -1,0 +1,38 @@
+.ticker {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* One keyframe for both directions, steered by custom properties. Changing them never restarts
+   a running or finished animation (changing animation-name would, and roll every character),
+   so only characters that mount fresh roll in. Before the first change: no visible motion. */
+.odo {
+  --tick-from: 0;
+  --tick-o: 1;
+  display: inline-flex;
+  overflow: hidden; /* clips the roll to the line */
+  padding-block: 0.08em;
+  vertical-align: bottom;
+}
+.odo[data-dir="1"] {
+  --tick-from: 0.7em;
+  --tick-o: 0;
+}
+.odo[data-dir="-1"] {
+  --tick-from: -0.7em;
+  --tick-o: 0;
+}
+
+.ch {
+  display: inline-block;
+  white-space: pre;
+  animation: tick 0.42s var(--ease-out) both;
+  animation-delay: calc((8 - min(var(--d), 8)) * 22ms);
+}
+
+@keyframes tick {
+  from {
+    opacity: var(--tick-o);
+    transform: translateY(var(--tick-from));
+  }
+}

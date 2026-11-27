@@ -134,6 +134,22 @@ export const TRAYS_PAGE = {
   customCta: "Customise on WhatsApp",
 };
 
+// Labels on the trays menu. "Add", "Fewer", "More", "each", "… bowl" and "Per piece" are the legacy
+// wording; the lines marked NEW are not in the legacy site. Confirm them with the client.
+export const TRAYS_BUILDER = {
+  menuLabel: "Menu", // NEW (screen readers: the category buttons)
+  sizeLabel: "Bowl size", // NEW
+  add: "Add",
+  fewer: "Fewer",
+  more: "More",
+  quantityOf: (name: string) => `Quantity of ${name}`, // NEW (screen readers)
+  each: (price: string) => `${price} each`,
+  bowl: (size: string) => `${size} bowl`,
+  perPiece: "Per piece",
+  added: (qty: number, name: string, detail: string) => `Added ${qty} × ${name} (${detail}).`, // NEW
+  viewCart: "View cart", // NEW
+};
+
 export const BITES_PAGE = {
   kicker: "Small Bites",
   title: "Canapés.",

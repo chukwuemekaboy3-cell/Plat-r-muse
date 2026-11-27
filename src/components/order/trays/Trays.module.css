@@ -1,0 +1,421 @@
+/* Trays & Bowls menu. Phone first: categories, then a slim sticky size bar, then the rows.
+   ≥960px: the bowl and size control sit in a sticky column beside the menu. */
+
+.menu {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bowl-s: 1; /* set inline from the chosen size */
+  display: grid;
+  grid-template-areas: "chips" "panel" "main";
+  padding-bottom: 24px;
+}
+
+/* ── Categories ── */
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 20px;
+}
+.chip {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:hover {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* ── Panel: the bowl + size control (or the category note), and the "added" status ──
+   Phone: a slim bar that sticks under the header, full bleed, so the size is always in reach. */
+.panel {
+  grid-area: panel;
+  position: sticky;
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  z-index: 10;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 10px var(--gutter);
+  background: var(--bg);
+  border-block: 1px solid var(--line);
+}
+
+.sizer {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The bowl, drawn to scale: faint guides for every size, the real bowl over the chosen one. */
+.stage {
+  position: relative;
+  aspect-ratio: 3 / 2;
+}
+.guide,
+.bowl {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.guide {
+  transform: scale(var(--g));
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.guide[data-on="true"] {
+  opacity: 0;
+}
+.bowl {
+  transform: scale(var(--bowl-s));
+  transition: transform 0.65s var(--spring);
+}
+
+.outline,
+.bowlSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.outline path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.body {
+  fill: var(--field);
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.band {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.rim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.sheen {
+  fill: none;
+  stroke: var(--field);
+  stroke-opacity: 0.45;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Fresh heap: drops in and settles with a squash (on size or category change). */
+.heap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: heap-drop 0.6s var(--spring) both;
+}
+@keyframes heap-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.9, 1.12);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08, 0.86);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Big ticking "5L" (desktop only). */
+.litres {
+  display: none;
+}
+
+.sizeCtl {
+  min-width: 0;
+}
+.sizeLabel {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* Segmented control with a terracotta thumb that springs to the chosen size. */
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--field);
+}
+.thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: var(--accent);
+  transform: translateX(calc(var(--n) * 100%));
+  transition: transform 0.5s var(--spring);
+}
+.seg button {
+  position: relative; /* above the thumb */
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.seg button[aria-pressed="true"] {
+  color: var(--accent-ink);
+}
+
+.panelNote {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status {
+  font-size: 14px;
+  color: var(--muted);
+}
+.status:not(:empty) {
+  margin-top: 8px;
+}
+.cartLink {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+}
+
+/* ── Rows ── */
+.main {
+  grid-area: main;
+  min-width: 0;
+}
+.note {
+  margin: 22px 0 0;
+  color: var(--muted);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 14px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+/* Switching category: rows are dealt in one after another. */
+.list[data-switched="true"] .row {
+  animation: row-in 0.5s var(--ease-out) both;
+  animation-delay: calc(min(var(--i), 8) * 40ms);
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* A small plate with the bowl (to the same scale) or the piece on it. */
+.mark {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.markBowl {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 14px;
+  aspect-ratio: 3 / 2;
+  transform-origin: 50% 100%;
+  transform: scale(var(--bowl-s));
+  transition: transform 0.65s var(--spring);
+}
+.piece {
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--bg-2);
+}
+
+.info {
+  min-width: 0;
+}
+.name {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.meta {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.buy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.qty {
+  display: inline-grid;
+  grid-template-columns: 44px 2.2em 44px;
+  align-items: center;
+  text-align: center;
+}
+.qty button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    opacity 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.qty button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.qty button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.qn {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  justify-self: end;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.add {
+  min-width: 76px;
+}
+
+/* ── Wider screens ── */
+@media (min-width: 640px) {
+  .row {
+    grid-template-columns: 52px 1fr auto;
+  }
+  .buy {
+    grid-column: auto;
+    grid-template-columns: auto 8.5em auto;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 960px) {
+  .menu {
+    grid-template-columns: minmax(280px, 340px) 1fr;
+    grid-template-areas: "panel chips" "panel main";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(48px, 6vw, 96px);
+  }
+
+  .panel {
+    align-self: start;
+    top: calc(var(--header-h) + 40px);
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .sizer {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .stage {
+    margin-inline: 8px;
+  }
+  .litres {
+    display: block;
+    position: absolute;
+    top: -8px;
+    left: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 1;
+  }
+  .sizeLabel {
+    margin-bottom: 10px;
+  }
+  .seg button {
+    min-height: 52px;
+    font-size: 26px;
+  }
+
+  .panelNote {
+    font-size: clamp(30px, 3vw, 40px);
+    max-width: 12ch;
+  }
+  .status:not(:empty) {
+    margin-top: 20px;
+  }
+
+  .chips {
+    padding-bottom: 8px;
+  }
+}

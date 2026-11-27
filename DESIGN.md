@@ -74,8 +74,19 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   shows words** (no “View”, “Drag”, “Add” and so on) and has only one state: over links, buttons,
   cards and fields the ring grows to 1.3×. Nothing may rely on the cursor to explain what
   something does; every control says so itself.
-- **Still to build** (chosen ideas): bowl sizes you can see (trays), surprise-package gift box,
-  packing the order at checkout (opens WhatsApp on the same tap).
+- **Order (food line):** `/order` is an editorial list of the four sections (plates roll in,
+  server-rendered). `/order/trays`: category buttons, then a bowl-size control (sticky bar under
+  the header on phones, sticky column on ≥960px). The bowl is drawn to scale by volume (cube
+  root: 3.5L ≈ 89%, 2.4L ≈ 78% as wide) over dashed guides for the other sizes, its heap drops
+  in fresh, and every price ticks like an odometer (`Ticker`: only changed characters roll, CSS
+  only). Rows add to the cart with the fly-to-tray; cart keys keep the legacy format.
+- **Brand lines** (the client may split food and sweet treats): lines are listed in
+  `src/data/lines.ts`; a route folder's layout wraps its pages in `<LineScope line="…">`
+  (`src/app/order/layout.tsx` = food), and `[data-line="…"]` in `globals.css` is where a line
+  remaps the tokens for its own look, as `.on-olive` does. `OrderIntro`, `SectionList` and
+  `CustomCta` (`src/components/order/`) serve any line; the cart and checkout are shared.
+- **Still to build** (chosen ideas): surprise-package gift box, packing the order at checkout
+  (opens WhatsApp on the same tap).
 
 ## Performance rules (phones first)
 

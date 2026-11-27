@@ -3,6 +3,11 @@
 export const BOWL_SIZES = ["5L", "3.5L", "2.4L"] as const;
 export type BowlSize = (typeof BOWL_SIZES)[number];
 
+/** How big a bowl is drawn next to the largest: by volume, so 3.5L looks ~89% and 2.4L ~78% as wide. */
+export function bowlScale(size: BowlSize): number {
+  return Math.cbrt(parseFloat(size) / parseFloat(BOWL_SIZES[0]));
+}
+
 export type BowlItem = { name: string; /** [5L, 3.5L, 2.4L] */ prices: [number, number, number]; image?: string };
 export type PieceItem = { name: string; price: number; image?: string };
 
