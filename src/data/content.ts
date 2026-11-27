@@ -213,8 +213,14 @@ export const CHECKOUT = {
     `We need at least ${days === 1 ? "a day’s" : `${days} days’`} notice. We’ll confirm on WhatsApp.`,
   dayLabel: "Day",
   timeLabel: { delivery: "Arrival time", pickup: "Pickup time" },
-  moreDays: "More days",
-  fewerDays: "Fewer days",
+  dayPlaceholder: "Choose a day",
+  timePlaceholder: "Choose a time",
+  // Calendar popup (screen-reader names and the close button)
+  calendarLabel: "Choose a day",
+  prevMonth: "Previous month",
+  nextMonth: "Next month",
+  unavailable: "not available",
+  close: "Close",
   // Step 2
   nameLabel: "Full name", // legacy
   phoneLabel: "Phone / WhatsApp", // legacy

@@ -7,7 +7,14 @@ import { useCart } from "@/context/CartContext";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { money } from "@/lib/money";
 import { orderLink, whenLines, type Customer, type Method } from "@/lib/order";
-import { DAYS_SHOWN_FIRST, NOTICE_DAYS, TIME_SLOTS, availableDays, dayLabel } from "@/data/schedule";
+import { NOTICE_DAYS, TIME_SLOTS, availableDays, dayLabel } from "@/data/schedule";
+import type CalendarComponent from "./Calendar";
+
+// The calendar is downloaded only when the Day field is first opened: a plain import() from the
+// click handler. (next/dynamic registered the chunk with the page, which fetched it on load.)
+type CalendarType = typeof CalendarComponent;
+let calendarModule: Promise<CalendarType> | null = null;
+const loadCalendar = () => (calendarModule ??= import("./Calendar").then((m) => m.default));
 import { useHydrated } from "@/lib/useHydrated";
 import EmptyPlate from "../EmptyPlate";
 import Magnetic from "../Magnetic";
@@ -148,8 +155,6 @@ function openWhatsApp(url: string): boolean {
 function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; onSent: (s: Sent) => void }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<Form>(loadDraft); // mounted only after hydration (see Cart)
-  const [days] = useState(() => availableDays());
-  const [allDays, setAllDays] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState("");
   const [packing, setPacking] = useState<{ lines: { key: string; label: string }[]; total: string } | null>(null);
@@ -173,7 +178,13 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
-    if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
+    if (errors[k]) {
+      // Fixing a field clears its error, and the count above the button follows (gone at zero).
+      const rest = { ...errors, [k]: undefined };
+      const left = Object.values(rest).filter(Boolean).length;
+      setErrors(rest);
+      setStatus(left ? C.errorCount(left) : "");
+    }
   };
 
   function goTo(n: number) {
@@ -255,32 +266,24 @@ function Checkout({ lines, total, onSent }: { lines: CartLine[]; total: number; 
             <h3 className={styles.whenTitle}>{C.whenTitle[form.method]}</h3>
             <p className={styles.whenHint}>{C.whenHint(NOTICE_DAYS)}</p>
           </div>
-          <ChoiceGroup
-            name="date"
-            legend={C.dayLabel}
-            error={errors.date}
-            value={form.date}
-            onChange={(v) => set("date", v)}
-            options={(allDays || days.indexOf(form.date) >= DAYS_SHOWN_FIRST ? days : days.slice(0, DAYS_SHOWN_FIRST)).map((d) => ({
-              value: d,
-              label: dayLabel(d),
-            }))}
-            className={styles.dayChips}
-          />
-          {days.length > DAYS_SHOWN_FIRST && (
-            <button type="button" className={styles.moreDays} aria-expanded={allDays} onClick={() => setAllDays((a) => !a)}>
-              {allDays ? C.fewerDays : C.moreDays}
-            </button>
-          )}
-          <ChoiceGroup
-            name="time"
-            legend={C.timeLabel[form.method]}
-            error={errors.time}
-            value={form.time}
-            onChange={(v) => set("time", v)}
-            options={TIME_SLOTS.map((s) => ({ value: s.id, label: s.label }))}
-            className={styles.slotChips}
-          />
+          <div className={styles.pair}>
+            <DayField value={form.date} error={errors.date} onChange={(v) => set("date", v)} />
+            <Field name="time" label={C.timeLabel[form.method]} error={errors.time}>
+              {(p) => (
+                <select {...p} className={styles.select} data-empty={!form.time} value={form.time} onChange={(e) => set("time", e.target.value)}>
+                  {/* Nothing pre-chosen: the placeholder can't be picked back. */}
+                  <option value="" disabled>
+                    {C.timePlaceholder}
+                  </option>
+                  {TIME_SLOTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </div>
           <Actions status={status}>
             <button type="submit" className="btn">
               {C.next1}
@@ -409,46 +412,80 @@ function Field({
   );
 }
 
-/** A radio group drawn as chips (days, time slots). Error under it, named by aria-describedby. */
-function ChoiceGroup({
-  name,
-  legend,
-  error,
-  value,
-  onChange,
-  options,
-  className,
-}: {
-  name: string;
-  legend: string;
-  error?: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label: string }[];
-  className?: string;
-}) {
-  const errId = `${useId()}-err`;
+/**
+ * "Day": a field-styled button showing the chosen day ("Thu 3 Dec") or "Choose a day". It opens
+ * the calendar (loaded on first open); choosing or closing returns focus here.
+ */
+function DayField({ value, error, onChange }: { value: string; error?: string; onChange: (v: string) => void }) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const errId = `${id}-err`;
+  const [open, setOpen] = useState(false);
+  const [Calendar, setCalendar] = useState<CalendarType | null>(null);
+  const [loading, setLoading] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  async function toggle() {
+    if (open) return close();
+    if (!Calendar) {
+      setLoading(true);
+      try {
+        const Loaded = await loadCalendar();
+        setCalendar(() => Loaded);
+      } catch {
+        calendarModule = null; // e.g. offline: let the next tap try again
+        setLoading(false);
+        return;
+      }
+      setLoading(false);
+    }
+    setOpen(true);
+  }
   return (
-    <fieldset
-      className={styles.choices}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={error ? errId : undefined}
-    >
-      <legend className={styles.label}>{legend}</legend>
-      <div className={`${styles.chips} ${className ?? ""}`}>
-        {options.map((o) => (
-          <label key={o.value} className={styles.choice}>
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
+    <div className={`${styles.field} ${styles.dayField}`}>
+      <label id={labelId} htmlFor={id} className={styles.label}>
+        {C.dayLabel}
+      </label>
+      <button
+        ref={button}
+        id={id}
+        type="button"
+        name="date"
+        className={styles.picker}
+        data-empty={!value}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-labelledby={`${labelId} ${id}`}
+        data-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
+        aria-busy={loading || undefined}
+        onClick={toggle}
+      >
+        <span>{value ? dayLabel(value) : C.dayPlaceholder}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" />
+        </svg>
+      </button>
       {error && (
         <p id={errId} className={styles.error}>
           {error}
         </p>
       )}
-    </fieldset>
+      {open && Calendar && (
+        <Calendar
+          value={value}
+          onSelect={(k) => {
+            onChange(k);
+            close();
+          }}
+          onClose={close}
+        />
+      )}
+    </div>
   );
 }
 

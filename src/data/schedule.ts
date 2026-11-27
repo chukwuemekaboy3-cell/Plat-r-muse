@@ -15,9 +15,6 @@ export const WORKING_DAYS: number[] = [0, 1, 2, 3, 4, 5, 6];
 /** PLACEHOLDER: how many days ahead can be chosen (counting from today). */
 export const BOOKING_WINDOW_DAYS = 28;
 
-/** How many day chips show before "More days". */
-export const DAYS_SHOWN_FIRST = 9;
-
 /** PLACEHOLDER: time slots, used for both delivery (arrival) and pickup. `id` is stored. */
 export const TIME_SLOTS = [
   { id: "10-12", label: "10am–12pm" },

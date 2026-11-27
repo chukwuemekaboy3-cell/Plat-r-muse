@@ -188,7 +188,8 @@
 .field textarea {
   resize: vertical;
 }
-.field [aria-invalid="true"] {
+.field [aria-invalid="true"],
+.field [data-invalid="true"] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
@@ -227,100 +228,77 @@
   font-size: 14px;
 }
 
-.choices {
+/* Day + time: stacked on phones, side by side from 480px. */
+.pair {
   display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+  gap: 20px;
+  align-items: start;
 }
-.choices legend {
-  margin-bottom: 8px;
-  padding: 0;
-}
-.chips {
-  display: grid;
-  gap: 8px;
-}
-.dayChips {
-  grid-template-columns: repeat(3, 1fr);
-}
-.slotChips {
-  grid-template-columns: repeat(2, 1fr);
-}
-.choice {
-  position: relative;
-  display: grid;
-}
-/* The radio stays in the page (keyboard, screen readers) but is drawn as the chip itself. */
-.choice input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.choice span {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  padding: 8px 6px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  font-size: 15px;
-  text-align: center;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-.choice:hover span {
-  border-color: var(--ink);
-}
-.choice input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-.choice input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.choices[aria-invalid="true"] .choice span {
-  border-color: var(--accent);
+@media (min-width: 480px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
 }
 
-.moreDays {
-  justify-self: start;
-  min-height: 44px;
-  margin-top: -8px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
+/* The Day field: a button that looks like the other fields and opens the calendar. */
+.dayField {
+  position: relative; /* the calendar popover hangs from here (desktop) */
+}
+.picker,
+.select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background-color: var(--bg);
   color: var(--ink);
-  font-size: 14px;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
   cursor: pointer;
+  transition: border-color 0.2s;
+}
+.picker:hover,
+.select:hover {
+  border-color: var(--ink);
+}
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.picker svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.picker[data-empty="true"],
+.select[data-empty="true"] {
+  color: var(--muted);
+}
+/* Native dropdown (the phone's own picker), with our chevron. */
+.select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23262e1c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 18px;
+}
+.select option {
+  color: var(--ink);
 }
 
 .whenLine {
   display: block;
-}
-
-@media (min-width: 480px) {
-  .dayChips {
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  }
-  .slotChips {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  }
 }
 
 /* Delivery / pickup: two big choices. */

@@ -89,8 +89,15 @@ Read with `PRODUCT.md`. Where these files conflict with a skill, **these files w
   kept: "−" stops at the minimum), remove and a ticking naira total; then 3 steps, no account:
   delivery or pickup + when, contact and address (address only for delivery), review with Edit
   links. "When" follows the choice ("When should we deliver?" / "When will you pick up?", "Day"
-  + "Arrival time" / "Pickup time"): day chips ("Thu 3 Dec") and time-slot chips, radio groups,
-  nothing pre-chosen. Notice, working days and slots are placeholders in `src/data/schedule.ts`;
+  + "Arrival time" / "Pickup time"). **Day** is a field-styled button ("Choose a day", then
+  "Thu 3 Dec") that opens our own calendar (`Calendar.tsx`, no library), downloaded by a plain
+  `import()` on first open (`next/dynamic` put its chunk on the page load). Greyed-out,
+  unpickable days: inside the notice period, past the booking window, non-working days.
+  Keyboard per the WAI-ARIA date-picker dialog: arrows, Home/End, Page Up/Down, Enter/Space,
+  Escape, Tab kept inside, focus back to the field. Desktop: a popover fixed to the viewport,
+  below the field or above it, never under the header, re-placed on scroll; the page still
+  scrolls. Phones: a bottom sheet with Close, page frozen behind it. **Time** is a native
+  `<select>` of the slots (the phone's own picker). Nothing pre-chosen. Notice, working days and slots are placeholders in `src/data/schedule.ts`;
   the review and the WhatsApp message use the same "Day" / "… time" lines (`whenLines`). Fields 48px, labels above, errors under each field on Continue, focus to the
   first error, then to each new step's heading. A draft is kept in `sessionStorage`.
   **Packing (idea 8):** "Place order" covers the screen for about a second: the lines drop into
